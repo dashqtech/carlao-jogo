@@ -28,6 +28,20 @@ docs(readme): atualiza divisão do trabalho
 chore(mapa): remove import que não estava sendo usado
 ```
 
+## Compilando pelo terminal
+
+Se for compilar fora da IDE, use sempre `-encoding UTF-8` — sem isso o
+`javac` no Windows lê errado as letras com acento (`ã`, `ç`, `õ`) e
+troca por caracteres estranhos, mesmo o arquivo estando certo:
+
+```
+javac -encoding UTF-8 -d bin -sourcepath src src/nucleo/Main.java
+java -cp bin nucleo.Main
+```
+
+Se estiver usando Eclipse/IntelliJ/NetBeans, garanta que o encoding do
+projeto está como UTF-8 (normalmente em Project Settings/Preferences).
+
 ## Branches
 
 Cada um trabalha na própria branch e só manda pra `master` quando a
