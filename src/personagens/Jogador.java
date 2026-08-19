@@ -12,7 +12,7 @@ public class Jogador extends Personagem {
     @Override
     public boolean fugir() {
         // Por enquanto o jogador sempre consegue fugir da batalha.
-        // Dá pra trocar por uma condição melhor depois, se quiserem.
+        // Dá pra trocar por uma condição melhor depois.
         return true;
     }
 }
