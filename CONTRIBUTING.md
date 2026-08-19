@@ -14,18 +14,18 @@ tipo(pasta): o que foi feito
   - `fix` — correção de bug
   - `docs` — só documentação (README, comentários grandes, etc)
   - `chore` — organização/configuração (mover arquivo, ajustar .gitignore)
-- **pasta** — qual parte do jogo (o nome do pacote: `characters`, `map`,
-  `battle`, `ui`, `core`, `player`, `util`)
+- **pasta** — qual parte do jogo (o nome do pacote: `personagens`, `mapa`,
+  `batalha`, `telas`, `nucleo`, `jogador`, `utilitarios`)
 
 ## Exemplos
 
 ```
-feat(characters): adiciona classe Boss com ataque especial
-feat(map): adiciona movimentação do personagem com o teclado
-feat(battle): adiciona barra de vida na tela de combate
-fix(battle): corrige cálculo de dano do ataque
+feat(personagens): adiciona classe Boss com ataque especial
+feat(mapa): adiciona movimentação do personagem com o teclado
+feat(batalha): adiciona barra de vida na tela de combate
+fix(batalha): corrige cálculo de dano do ataque
 docs(readme): atualiza divisão do trabalho
-chore(map): remove import que não estava sendo usado
+chore(mapa): remove import que não estava sendo usado
 ```
 
 ## Branches

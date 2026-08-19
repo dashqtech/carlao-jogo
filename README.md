@@ -13,15 +13,15 @@
 
 ```
 src/
-├── core/         (classe principal, ponto de entrada)
-├── ui/           (tela inicial, tela de fim de jogo)
-├── map/          (mapa, tiles, movimentação)
-├── player/       (integração do Jogador com a tela do mapa)
-├── battle/       (tela de batalha e ações de combate)
-├── characters/   (Personagem, Jogador, Professor, Boss)
-└── util/         (carregador de imagens, funções auxiliares)
+├── nucleo/        (classe principal, ponto de entrada)
+├── telas/         (tela inicial, tela de fim de jogo)
+├── mapa/          (mapa, tiles, movimentação)
+├── jogador/       (integração do Jogador com a tela do mapa)
+├── batalha/       (tela de batalha e ações de combate)
+├── personagens/   (Personagem, Jogador, Professor, Boss, BancoDeProfessores)
+└── utilitarios/   (carregador de imagens, funções auxiliares)
 
 assets/
-├── images/       (sprites)
-└── sounds/       (se a gente usar som)
+├── images/        (sprites)
+└── sounds/        (se a gente usar som)
 ```

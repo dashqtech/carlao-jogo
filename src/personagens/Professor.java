@@ -1,4 +1,4 @@
-package characters;
+package personagens;
 
 /**
  * Professor inimigo. Cada professor específico do jogo pode usar esta

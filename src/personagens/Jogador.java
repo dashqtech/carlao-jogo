@@ -1,4 +1,4 @@
-package characters;
+package personagens;
 
 /**
  * Personagem controlado pelo jogador.

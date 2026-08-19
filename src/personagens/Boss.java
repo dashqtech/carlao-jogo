@@ -1,4 +1,4 @@
-package characters;
+package personagens;
 
 /**
  * Professor final do jogo (o boss). Herda tudo do Professor, mas

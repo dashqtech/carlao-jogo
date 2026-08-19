@@ -1,4 +1,4 @@
-package characters;
+package personagens;
 
 /**
  * Classe base para qualquer personagem que participa de uma batalha
