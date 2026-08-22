@@ -9,10 +9,7 @@ A base comum já compila e possui um fluxo navegável de integração:
 `Menu → Mapa provisório → Batalha provisória → Vitória/Derrota`
 
 Mapa e batalha são esqueletos com botões de simulação. Cada integrante pode
-abrir sua branch e substituir apenas o painel do próprio módulo, preservando os
-contratos definidos no núcleo. O acompanhamento detalhado está em
-[`STATUS_PROJETO.md`](STATUS_PROJETO.md) e o cronograma completo em
-[`PLANO_PROJETO_CARLAO.md`](PLANO_PROJETO_CARLAO.md).
+abrir sua branch e trabalhar apenas na parte do próprio módulo.
 
 ## Divisão do trabalho
 
@@ -42,7 +39,7 @@ assets/
 
 ## Compilar e executar
 
-Requisito: JDK 17 ou mais recente. No PowerShell, a partir da raiz do projeto:
+Requisito: JDK 8 ou mais recente. No PowerShell, a partir da raiz do projeto:
 
 ```powershell
 $fontes = Get-ChildItem src -Recurse -Filter *.java | Select-Object -ExpandProperty FullName
