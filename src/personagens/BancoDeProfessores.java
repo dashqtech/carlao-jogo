@@ -1,10 +1,9 @@
 package personagens;
 
-// Lista pronta com os professores do jogo (valores só de exemplo,
-// dá pra ajustar depois). Ainda falta escolher quem vai ser o Boss.
+// Lista dos professores. Os valores podem mudar depois.
 public class BancoDeProfessores {
 
-    // nome, vida, ataque, defesa
+    // nome, vida, ataque e defesa
     public static Professor[] todos() {
         return new Professor[] {
             new Professor("Clayton", 40, 8, 3),

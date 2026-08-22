@@ -1,6 +1,6 @@
 package batalha;
 
-/** Resultado devolvido pela batalha para o núcleo decidir a próxima tela. */
+// Resultados possíveis de uma batalha.
 public enum ResultadoBatalha {
     VITORIA,
     DERROTA,

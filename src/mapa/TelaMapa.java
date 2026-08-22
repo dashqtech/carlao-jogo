@@ -11,9 +11,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import nucleo.JanelaDoJogo;
 
-/**
- * Tela provisória do mapa. O botão representa uma futura colisão com professor.
- */
+// Tela temporária do mapa.
 public class TelaMapa extends JPanel {
 
     public TelaMapa(JanelaDoJogo janela) {

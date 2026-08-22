@@ -1,14 +1,6 @@
 package personagens;
 
-/**
- * Classe base para qualquer personagem que participa de uma batalha
- * (Jogador, Professor, Boss). Guarda os atributos em comum (vida,
- * ataque, defesa) e os métodos que todo personagem tem: atacar,
- * defender e receber dano.
- *
- * O método fugir() é abstrato porque cada tipo de personagem decide
- * de um jeito diferente se consegue fugir ou não (isso é polimorfismo).
- */
+// Classe base dos personagens usados nas batalhas.
 public abstract class Personagem {
 
     private String nome;
@@ -44,7 +36,7 @@ public abstract class Personagem {
     }
 
     public int getDefesa() {
-        // Enquanto está defendendo, a defesa vale o dobro.
+        // A defesa dobra quando o personagem escolhe se defender.
         if (defendendo) {
             return defesa * 2;
         }
@@ -62,10 +54,7 @@ public abstract class Personagem {
         return false;
     }
 
-    /**
-     * Ataca outro personagem. O dano é o próprio ataque menos a defesa
-     * de quem está apanhando (nunca menos que 1).
-     */
+    // Calcula o dano e ataca outro personagem.
     public void atacar(Personagem alvo) {
         int dano = ataque - alvo.getDefesa();
         if (dano < 1) {
@@ -74,18 +63,12 @@ public abstract class Personagem {
         alvo.receberDano(dano);
     }
 
-    /**
-     * Ação "Defender": até o próximo golpe recebido, a defesa fica
-     * dobrada (ver getDefesa()).
-     */
+    // Ativa a defesa até receber o próximo ataque.
     public void defender() {
         defendendo = true;
     }
 
-    /**
-     * Cada personagem decide como tenta fugir da batalha.
-     * Jogador e Professor implementam isso de um jeito diferente.
-     */
+    // Cada tipo de personagem decide se pode fugir.
     public abstract boolean fugir();
 
     public void receberDano(int dano) {
@@ -93,11 +76,11 @@ public abstract class Personagem {
         if (vida < 0) {
             vida = 0;
         }
-        // depois de apanhar, o bônus de defender() acaba
+        // A defesa volta ao normal depois do ataque.
         defendendo = false;
     }
 
-    /** Restaura o personagem para uma nova partida. */
+    // Recupera toda a vida.
     public void restaurarVida() {
         vida = vidaMaxima;
         defendendo = false;
