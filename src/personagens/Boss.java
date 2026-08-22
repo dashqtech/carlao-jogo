@@ -12,6 +12,12 @@ public class Boss extends Professor {
         super(nome, vidaMaxima, ataque, defesa, ataque1, ataque2);
     }
 
+    public Boss(String nome, int vidaMaxima, int ataque, int defesa,
+            Ataque ataque1, Ataque ataque2, Ataque ataque3, Ataque ataque4) {
+        super(nome, vidaMaxima, ataque, defesa,
+                ataque1, ataque2, ataque3, ataque4);
+    }
+
     @Override
     public void atacar(Personagem alvo) {
         // O boss tem 10 pontos a mais de ataque

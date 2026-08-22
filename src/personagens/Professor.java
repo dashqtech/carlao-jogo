@@ -14,14 +14,30 @@ public class Professor extends Personagem {
                 ataque,
                 defesa,
                 new Ataque("Ataque comum", 3, ""),
-                new Ataque("Ataque forte", 6, "")
+                new Ataque("Ataque forte", 6, ""),
+                new Ataque("Ataque rápido", 4, ""),
+                new Ataque("Ataque especial", 7, "")
         );
     }
 
     public Professor(String nome, int vidaMaxima, int ataque, int defesa,
             Ataque ataque1, Ataque ataque2) {
+        this(
+                nome,
+                vidaMaxima,
+                ataque,
+                defesa,
+                ataque1,
+                ataque2,
+                new Ataque("Ataque rápido", 4, ""),
+                new Ataque("Ataque especial", 7, "")
+        );
+    }
+
+    public Professor(String nome, int vidaMaxima, int ataque, int defesa,
+            Ataque ataque1, Ataque ataque2, Ataque ataque3, Ataque ataque4) {
         super(nome, vidaMaxima, ataque, defesa);
-        this.ataques = new Ataque[] { ataque1, ataque2 };
+        this.ataques = new Ataque[] { ataque1, ataque2, ataque3, ataque4 };
     }
 
     public Ataque[] getAtaques() {
