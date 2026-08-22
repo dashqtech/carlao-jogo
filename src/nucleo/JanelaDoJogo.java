@@ -77,7 +77,7 @@ public class JanelaDoJogo extends JFrame {
     }
 
     public void reiniciar() {
-        jogador.restaurarVida();
+        jogador.reiniciarProgresso();
         professorDeTeste.restaurarVida();
         mostrarTela("menu");
     }

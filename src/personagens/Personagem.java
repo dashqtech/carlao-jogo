@@ -63,6 +63,15 @@ public abstract class Personagem {
         alvo.receberDano(dano);
     }
 
+    // Usa um dos ataques escolhidos na batalha
+    public void atacar(Ataque ataqueEscolhido, Personagem alvo) {
+        int dano = ataque + ataqueEscolhido.getDano() - alvo.getDefesa();
+        if (dano < 1) {
+            dano = 1;
+        }
+        alvo.receberDano(dano);
+    }
+
     // Ativa a defesa até receber o próximo ataque
     public void defender() {
         defendendo = true;

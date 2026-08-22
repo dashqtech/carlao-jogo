@@ -7,10 +7,24 @@ public class Boss extends Professor {
         super(nome, vidaMaxima, ataque, defesa);
     }
 
+    public Boss(String nome, int vidaMaxima, int ataque, int defesa,
+            Ataque ataque1, Ataque ataque2) {
+        super(nome, vidaMaxima, ataque, defesa, ataque1, ataque2);
+    }
+
     @Override
     public void atacar(Personagem alvo) {
         // O boss tem 10 pontos a mais de ataque
         int dano = getAtaque() + 10 - alvo.getDefesa();
+        if (dano < 1) {
+            dano = 1;
+        }
+        alvo.receberDano(dano);
+    }
+
+    @Override
+    public void atacar(Ataque ataqueEscolhido, Personagem alvo) {
+        int dano = getAtaque() + ataqueEscolhido.getDano() + 10 - alvo.getDefesa();
         if (dano < 1) {
             dano = 1;
         }
