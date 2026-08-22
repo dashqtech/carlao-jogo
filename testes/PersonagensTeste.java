@@ -5,10 +5,7 @@ import personagens.Jogador;
 import personagens.Professor;
 
 /** Testes da parte de POO sem depender de biblioteca externa. */
-public final class PersonagensTeste {
-
-    private PersonagensTeste() {
-    }
+public class PersonagensTeste {
 
     public static void main(String[] args) {
         Jogador jogador = new Jogador("Carlão", 100, 10, 2);

@@ -11,24 +11,14 @@ package personagens;
  */
 public abstract class Personagem {
 
-    private final String nome;
+    private String nome;
     private int vida;
-    private final int vidaMaxima;
-    private final int ataque;
-    private final int defesa;
+    private int vidaMaxima;
+    private int ataque;
+    private int defesa;
     private boolean defendendo;
 
     public Personagem(String nome, int vidaMaxima, int ataque, int defesa) {
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("O personagem precisa ter um nome.");
-        }
-        if (vidaMaxima <= 0) {
-            throw new IllegalArgumentException("A vida máxima precisa ser positiva.");
-        }
-        if (ataque < 0 || defesa < 0) {
-            throw new IllegalArgumentException("Ataque e defesa não podem ser negativos.");
-        }
-
         this.nome = nome;
         this.vidaMaxima = vidaMaxima;
         this.vida = vidaMaxima;
@@ -99,9 +89,6 @@ public abstract class Personagem {
     public abstract boolean fugir();
 
     public void receberDano(int dano) {
-        if (dano < 0) {
-            throw new IllegalArgumentException("O dano não pode ser negativo.");
-        }
         vida = vida - dano;
         if (vida < 0) {
             vida = 0;

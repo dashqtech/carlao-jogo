@@ -2,19 +2,20 @@ package telas;
 
 import java.awt.BorderLayout;
 import java.awt.Font;
-import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import nucleo.JanelaDoJogo;
 
 /** Esqueleto da tela inicial, sob responsabilidade do módulo de menus. */
-public final class TelaInicial extends JPanel {
+public class TelaInicial extends JPanel {
 
-    public TelaInicial(Runnable aoIniciar) {
+    public TelaInicial(JanelaDoJogo janela) {
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(32, 32, 32, 32));
 
@@ -22,23 +23,24 @@ public final class TelaInicial extends JPanel {
         titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 48f));
         add(titulo, BorderLayout.NORTH);
 
-        JPanel botoes = new JPanel();
-        botoes.setLayout(new BoxLayout(botoes, BoxLayout.Y_AXIS));
+        JPanel botoes = new JPanel(new GridLayout(2, 1, 0, 12));
 
         JButton iniciar = new JButton("Iniciar");
-        iniciar.setAlignmentX(CENTER_ALIGNMENT);
-        iniciar.addActionListener(evento -> aoIniciar.run());
+        iniciar.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evento) {
+                janela.mostrarMapa();
+            }
+        });
 
         JButton sair = new JButton("Sair");
-        sair.setAlignmentX(CENTER_ALIGNMENT);
-        sair.addActionListener(evento -> System.exit(0));
+        sair.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evento) {
+                System.exit(0);
+            }
+        });
 
         botoes.add(iniciar);
-        botoes.add(Box.createVerticalStrut(12));
         botoes.add(sair);
-
-        JPanel centro = new JPanel(new GridBagLayout());
-        centro.add(botoes);
-        add(centro, BorderLayout.CENTER);
+        add(botoes, BorderLayout.CENTER);
     }
 }

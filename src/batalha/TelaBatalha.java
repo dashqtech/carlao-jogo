@@ -2,45 +2,59 @@ package batalha;
 
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
-import java.util.function.Consumer;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import nucleo.JanelaDoJogo;
 import personagens.Jogador;
 import personagens.Professor;
 
-/**
- * Tela provisória que fixa a entrada e a saída do módulo de batalha. A branch
- * do Silva pode trocar a simulação pela batalha real sem alterar o núcleo.
- */
-public final class TelaBatalha extends JPanel {
+/** Tela provisória que será substituída pela batalha completa. */
+public class TelaBatalha extends JPanel {
 
-    private final JLabel confronto = new JLabel("Batalha", SwingConstants.CENTER);
-    private final Consumer<ResultadoBatalha> aoTerminar;
+    private JLabel confronto;
 
-    public TelaBatalha(Consumer<ResultadoBatalha> aoTerminar) {
-        this.aoTerminar = aoTerminar;
-
+    public TelaBatalha(JanelaDoJogo janela) {
         setLayout(new BorderLayout(16, 16));
         setBorder(BorderFactory.createEmptyBorder(48, 48, 48, 48));
+
+        confronto = new JLabel("Batalha", SwingConstants.CENTER);
         add(confronto, BorderLayout.CENTER);
 
         JPanel acoesTemporarias = new JPanel(new GridLayout(1, 3, 8, 8));
-        acoesTemporarias.add(criarBotao("Simular vitória", ResultadoBatalha.VITORIA));
-        acoesTemporarias.add(criarBotao("Simular derrota", ResultadoBatalha.DERROTA));
-        acoesTemporarias.add(criarBotao("Fugir", ResultadoBatalha.FUGA));
+
+        JButton vitoria = new JButton("Simular vitória");
+        vitoria.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evento) {
+                janela.finalizarBatalha(ResultadoBatalha.VITORIA);
+            }
+        });
+
+        JButton derrota = new JButton("Simular derrota");
+        derrota.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evento) {
+                janela.finalizarBatalha(ResultadoBatalha.DERROTA);
+            }
+        });
+
+        JButton fugir = new JButton("Fugir");
+        fugir.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evento) {
+                janela.finalizarBatalha(ResultadoBatalha.FUGA);
+            }
+        });
+
+        acoesTemporarias.add(vitoria);
+        acoesTemporarias.add(derrota);
+        acoesTemporarias.add(fugir);
         add(acoesTemporarias, BorderLayout.SOUTH);
     }
 
     public void preparar(Jogador jogador, Professor professor) {
         confronto.setText(jogador.getNome() + " vs. " + professor.getNome());
-    }
-
-    private JButton criarBotao(String texto, ResultadoBatalha resultado) {
-        JButton botao = new JButton(texto);
-        botao.addActionListener(evento -> aoTerminar.accept(resultado));
-        return botao;
     }
 }

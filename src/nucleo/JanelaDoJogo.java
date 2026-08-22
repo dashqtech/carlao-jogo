@@ -2,8 +2,10 @@ package nucleo;
 
 import batalha.ResultadoBatalha;
 import batalha.TelaBatalha;
+import java.awt.CardLayout;
 import java.awt.Dimension;
 import javax.swing.JFrame;
+import javax.swing.JPanel;
 import mapa.TelaMapa;
 import personagens.BancoDeProfessores;
 import personagens.Jogador;
@@ -12,19 +14,25 @@ import telas.TelaFinal;
 import telas.TelaInicial;
 
 /** Janela principal e ponto de integração entre os quatro módulos. */
-public final class JanelaDoJogo extends JFrame {
+public class JanelaDoJogo extends JFrame {
 
-    private final GerenciadorDeTelas telas = new GerenciadorDeTelas();
-    private final Jogador jogador = new Jogador("Carlão", 100, 12, 5);
-    private final Professor professorDeTeste = BancoDeProfessores.todos()[0];
-    private final TelaBatalha telaBatalha = new TelaBatalha(this::finalizarBatalha);
-    private final TelaFinal telaFinal = new TelaFinal(this::reiniciar);
+    private CardLayout layout;
+    private JPanel painelPrincipal;
+    private Jogador jogador;
+    private Professor professorDeTeste;
+    private TelaBatalha telaBatalha;
+    private TelaFinal telaFinal;
 
     public JanelaDoJogo() {
         super("Carlão");
+        layout = new CardLayout();
+        painelPrincipal = new JPanel(layout);
+        jogador = new Jogador("Carlão", 100, 12, 5);
+        professorDeTeste = BancoDeProfessores.todos()[0];
+
         configurarJanela();
         registrarTelas();
-        telas.mostrar(GerenciadorDeTelas.Tela.MENU);
+        mostrarTela("menu");
     }
 
     private void configurarJanela() {
@@ -32,36 +40,47 @@ public final class JanelaDoJogo extends JFrame {
         setSize(new Dimension(800, 600));
         setMinimumSize(new Dimension(640, 480));
         setLocationRelativeTo(null);
-        setContentPane(telas.getContainer());
+        setContentPane(painelPrincipal);
     }
 
     private void registrarTelas() {
-        telas.registrar(GerenciadorDeTelas.Tela.MENU,
-                new TelaInicial(() -> telas.mostrar(GerenciadorDeTelas.Tela.MAPA)));
-        telas.registrar(GerenciadorDeTelas.Tela.MAPA,
-                new TelaMapa(this::iniciarBatalha));
-        telas.registrar(GerenciadorDeTelas.Tela.BATALHA, telaBatalha);
-        telas.registrar(GerenciadorDeTelas.Tela.FIM, telaFinal);
+        TelaInicial telaInicial = new TelaInicial(this);
+        TelaMapa telaMapa = new TelaMapa(this);
+        telaBatalha = new TelaBatalha(this);
+        telaFinal = new TelaFinal(this);
+
+        painelPrincipal.add(telaInicial, "menu");
+        painelPrincipal.add(telaMapa, "mapa");
+        painelPrincipal.add(telaBatalha, "batalha");
+        painelPrincipal.add(telaFinal, "fim");
     }
 
-    private void iniciarBatalha() {
+    private void mostrarTela(String nome) {
+        layout.show(painelPrincipal, nome);
+    }
+
+    public void mostrarMapa() {
+        mostrarTela("mapa");
+    }
+
+    public void iniciarBatalha() {
         telaBatalha.preparar(jogador, professorDeTeste);
-        telas.mostrar(GerenciadorDeTelas.Tela.BATALHA);
+        mostrarTela("batalha");
     }
 
-    private void finalizarBatalha(ResultadoBatalha resultado) {
+    public void finalizarBatalha(ResultadoBatalha resultado) {
         if (resultado == ResultadoBatalha.FUGA) {
-            telas.mostrar(GerenciadorDeTelas.Tela.MAPA);
+            mostrarTela("mapa");
             return;
         }
 
         telaFinal.mostrarResultado(resultado == ResultadoBatalha.VITORIA);
-        telas.mostrar(GerenciadorDeTelas.Tela.FIM);
+        mostrarTela("fim");
     }
 
-    private void reiniciar() {
+    public void reiniciar() {
         jogador.restaurarVida();
         professorDeTeste.restaurarVida();
-        telas.mostrar(GerenciadorDeTelas.Tela.MENU);
+        mostrarTela("menu");
     }
 }
