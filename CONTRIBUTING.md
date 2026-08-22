@@ -28,6 +28,19 @@ docs(readme): atualiza divisão do trabalho
 chore(mapa): remove import que não estava sendo usado
 ```
 
+## Antes de começar a trabalhar
+
+Atualize a base e só então entre na sua branch:
+
+```
+git switch master
+git pull origin master
+git switch nome-da-sua-branch
+```
+
+Não faça desenvolvimento direto na `master`. Ao terminar uma parte funcional,
+envie a branch e abra um Pull Request para `master`.
+
 ## Compilando pelo terminal
 
 Se for compilar fora da IDE, use sempre `-encoding UTF-8` — sem isso o
@@ -35,7 +48,8 @@ Se for compilar fora da IDE, use sempre `-encoding UTF-8` — sem isso o
 troca por caracteres estranhos, mesmo o arquivo estando certo:
 
 ```
-javac -encoding UTF-8 -d bin -sourcepath src src/nucleo/Main.java
+$fontes = Get-ChildItem src -Recurse -Filter *.java | Select-Object -ExpandProperty FullName
+javac -encoding UTF-8 -d bin $fontes
 java -cp bin nucleo.Main
 ```
 

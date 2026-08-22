@@ -11,14 +11,24 @@ package personagens;
  */
 public abstract class Personagem {
 
-    private String nome;
+    private final String nome;
     private int vida;
-    private int vidaMaxima;
-    private int ataque;
-    private int defesa;
+    private final int vidaMaxima;
+    private final int ataque;
+    private final int defesa;
     private boolean defendendo;
 
     public Personagem(String nome, int vidaMaxima, int ataque, int defesa) {
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("O personagem precisa ter um nome.");
+        }
+        if (vidaMaxima <= 0) {
+            throw new IllegalArgumentException("A vida máxima precisa ser positiva.");
+        }
+        if (ataque < 0 || defesa < 0) {
+            throw new IllegalArgumentException("Ataque e defesa não podem ser negativos.");
+        }
+
         this.nome = nome;
         this.vidaMaxima = vidaMaxima;
         this.vida = vidaMaxima;
@@ -49,6 +59,10 @@ public abstract class Personagem {
             return defesa * 2;
         }
         return defesa;
+    }
+
+    public boolean estaDefendendo() {
+        return defendendo;
     }
 
     public boolean estaVivo() {
@@ -85,11 +99,20 @@ public abstract class Personagem {
     public abstract boolean fugir();
 
     public void receberDano(int dano) {
+        if (dano < 0) {
+            throw new IllegalArgumentException("O dano não pode ser negativo.");
+        }
         vida = vida - dano;
         if (vida < 0) {
             vida = 0;
         }
         // depois de apanhar, o bônus de defender() acaba
+        defendendo = false;
+    }
+
+    /** Restaura o personagem para uma nova partida. */
+    public void restaurarVida() {
+        vida = vidaMaxima;
         defendendo = false;
     }
 }

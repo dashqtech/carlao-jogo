@@ -1,7 +1,11 @@
 *.class
 /bin/
 /out/
+/build/
 .idea/
 *.iml
 .vscode/
+.classpath
+.project
+.settings/
 .DS_Store
