@@ -1,6 +1,6 @@
 package personagens;
 
-// Professor usado como inimigo.
+// Professor usado como inimigo
 public class Professor extends Personagem {
 
     public Professor(String nome, int vidaMaxima, int ataque, int defesa) {
@@ -9,7 +9,7 @@ public class Professor extends Personagem {
 
     @Override
     public boolean fugir() {
-        // O professor não foge da batalha.
+        // O professor não foge da batalha
         return false;
     }
 }

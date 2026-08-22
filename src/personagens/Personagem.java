@@ -1,6 +1,6 @@
 package personagens;
 
-// Classe base dos personagens usados nas batalhas.
+// Classe base dos personagens usados nas batalhas
 public abstract class Personagem {
 
     private String nome;
@@ -36,7 +36,7 @@ public abstract class Personagem {
     }
 
     public int getDefesa() {
-        // A defesa dobra quando o personagem escolhe se defender.
+        // A defesa dobra quando o personagem escolhe se defender
         if (defendendo) {
             return defesa * 2;
         }
@@ -54,7 +54,7 @@ public abstract class Personagem {
         return false;
     }
 
-    // Calcula o dano e ataca outro personagem.
+    // Calcula o dano e ataca outro personagem
     public void atacar(Personagem alvo) {
         int dano = ataque - alvo.getDefesa();
         if (dano < 1) {
@@ -63,12 +63,12 @@ public abstract class Personagem {
         alvo.receberDano(dano);
     }
 
-    // Ativa a defesa até receber o próximo ataque.
+    // Ativa a defesa até receber o próximo ataque
     public void defender() {
         defendendo = true;
     }
 
-    // Cada tipo de personagem decide se pode fugir.
+    // Cada tipo de personagem decide se pode fugir
     public abstract boolean fugir();
 
     public void receberDano(int dano) {
@@ -76,11 +76,11 @@ public abstract class Personagem {
         if (vida < 0) {
             vida = 0;
         }
-        // A defesa volta ao normal depois do ataque.
+        // A defesa volta ao normal depois do ataque
         defendendo = false;
     }
 
-    // Recupera toda a vida.
+    // Recupera toda a vida
     public void restaurarVida() {
         vida = vidaMaxima;
         defendendo = false;

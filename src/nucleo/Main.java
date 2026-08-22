@@ -1,6 +1,6 @@
 package nucleo;
 
-// Inicia o jogo.
+// Inicia o jogo
 public class Main {
 
     public static void main(String[] args) {

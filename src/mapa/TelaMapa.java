@@ -11,7 +11,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import nucleo.JanelaDoJogo;
 
-// Tela temporária do mapa.
+// Tela temporária do mapa
 public class TelaMapa extends JPanel {
 
     public TelaMapa(JanelaDoJogo janela) {

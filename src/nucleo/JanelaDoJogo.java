@@ -11,7 +11,7 @@ import personagens.BancoDeProfessores;
 import personagens.Jogador;
 import personagens.Professor;
 
-// Janela principal do jogo.
+// Janela principal do jogo
 public class JanelaDoJogo extends JFrame {
 
     private CardLayout layout;

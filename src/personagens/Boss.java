@@ -1,6 +1,6 @@
 package personagens;
 
-// Professor mais forte que aparece no final.
+// Professor mais forte que aparece no final
 public class Boss extends Professor {
 
     public Boss(String nome, int vidaMaxima, int ataque, int defesa) {
@@ -9,7 +9,7 @@ public class Boss extends Professor {
 
     @Override
     public void atacar(Personagem alvo) {
-        // O boss tem 10 pontos a mais de ataque.
+        // O boss tem 10 pontos a mais de ataque
         int dano = getAtaque() + 10 - alvo.getDefesa();
         if (dano < 1) {
             dano = 1;

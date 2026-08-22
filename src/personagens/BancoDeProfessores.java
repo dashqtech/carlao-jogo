@@ -2,7 +2,7 @@ package personagens;
 
 import java.util.Random;
 
-// Lista dos professores. Os valores podem mudar depois.
+// Lista dos professores com valores que podem mudar depois
 public class BancoDeProfessores {
 
     private static int ultimoBoss = -1;
@@ -19,7 +19,7 @@ public class BancoDeProfessores {
         };
     }
 
-    // Escolhe um professor diferente do último para ser o boss.
+    // Escolhe um professor diferente do último para ser o boss
     public static Boss sortearBoss() {
         Professor[] professores = todos();
         Random sorteio = new Random();

@@ -11,7 +11,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-// Menu inicial do jogo.
+// Menu inicial do jogo
 public class TelaInicial extends JPanel {
 
     public TelaInicial(JanelaDoJogo janela) {

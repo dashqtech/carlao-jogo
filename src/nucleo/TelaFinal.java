@@ -10,7 +10,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-// Tela mostrada no fim da partida.
+// Tela mostrada no fim da partida
 public class TelaFinal extends JPanel {
 
     private JLabel mensagem;

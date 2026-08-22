@@ -1,6 +1,6 @@
 package personagens;
 
-// Personagem controlado pelo jogador.
+// Personagem controlado pelo jogador
 public class Jogador extends Personagem {
 
     public Jogador(String nome, int vidaMaxima, int ataque, int defesa) {
@@ -9,7 +9,7 @@ public class Jogador extends Personagem {
 
     @Override
     public boolean fugir() {
-        // Por enquanto a fuga sempre dá certo.
+        // Por enquanto a fuga sempre dá certo
         return true;
     }
 }

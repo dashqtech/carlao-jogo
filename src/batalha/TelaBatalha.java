@@ -13,7 +13,7 @@ import nucleo.JanelaDoJogo;
 import personagens.Jogador;
 import personagens.Professor;
 
-// Tela temporária usada para testar a batalha.
+// Tela temporária usada para testar a batalha
 public class TelaBatalha extends JPanel {
 
     private JLabel confronto;
