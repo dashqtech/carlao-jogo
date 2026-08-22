@@ -1,17 +1,15 @@
 package nucleo;
 
-import batalha.ResultadoBatalha;
-import batalha.TelaBatalha;
 import java.awt.CardLayout;
 import java.awt.Dimension;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import batalha.ResultadoBatalha;
+import batalha.TelaBatalha;
 import mapa.TelaMapa;
 import personagens.BancoDeProfessores;
 import personagens.Jogador;
 import personagens.Professor;
-import telas.TelaFinal;
-import telas.TelaInicial;
 
 /** Janela principal e ponto de integração entre os quatro módulos. */
 public class JanelaDoJogo extends JFrame {

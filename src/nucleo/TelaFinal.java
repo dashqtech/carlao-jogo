@@ -1,4 +1,4 @@
-package telas;
+package nucleo;
 
 import java.awt.BorderLayout;
 import java.awt.Font;
@@ -9,7 +9,6 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import nucleo.JanelaDoJogo;
 
 /** Esqueleto compartilhado das telas de vitória e derrota. */
 public class TelaFinal extends JPanel {

@@ -24,18 +24,18 @@ abrir sua branch e trabalhar apenas na parte do próprio módulo.
 
 ```
 src/
-├── nucleo/        (classe principal, ponto de entrada)
-├── telas/         (tela inicial, tela de fim de jogo)
-├── mapa/          (mapa, tiles, movimentação)
-├── jogador/       (integração do Jogador com a tela do mapa)
-├── batalha/       (tela de batalha e ações de combate)
-├── personagens/   (Personagem, Jogador, Professor, Boss, BancoDeProfessores)
-└── utilitarios/   (carregador de imagens, funções auxiliares)
+├── nucleo/          (Main, janela, menu e tela final — Adão)
+├── mapa/            (mapa e movimentação — Rossi)
+├── batalha/         (tela e resultado da batalha — Silva)
+└── personagens/     (personagens e banco de professores — Daniel)
 
 assets/
 ├── images/        (sprites)
 └── sounds/        (se a gente usar som)
 ```
+
+Existem somente quatro pacotes, um para cada parte do grupo. Assim os arquivos
+ficam organizados sem criar uma estrutura desnecessariamente complexa.
 
 ## Compilar e executar
 
@@ -45,14 +45,6 @@ Requisito: JDK 8 ou mais recente. No PowerShell, a partir da raiz do projeto:
 $fontes = Get-ChildItem src -Recurse -Filter *.java | Select-Object -ExpandProperty FullName
 javac -encoding UTF-8 -d bin $fontes
 java -cp bin nucleo.Main
-```
-
-Para executar também o teste da hierarquia de personagens:
-
-```powershell
-$fontes = Get-ChildItem src,testes -Recurse -Filter *.java | Select-Object -ExpandProperty FullName
-javac -encoding UTF-8 -d bin $fontes
-java -cp bin testes.PersonagensTeste
 ```
 
 ## Branches de trabalho

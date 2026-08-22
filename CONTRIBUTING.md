@@ -14,8 +14,8 @@ tipo(pasta): o que foi feito
   - `fix` — correção de bug
   - `docs` — só documentação (README, comentários grandes, etc)
   - `chore` — organização/configuração (mover arquivo, ajustar .gitignore)
-- **pasta** — qual parte do jogo (o nome do pacote: `personagens`, `mapa`,
-  `batalha`, `telas`, `nucleo`, `jogador`, `utilitarios`)
+- **parte** — qual parte do jogo: `personagens`, `mapa`, `batalha`, `telas` ou
+  `nucleo`
 
 ## Exemplos
 
