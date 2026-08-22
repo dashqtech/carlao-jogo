@@ -11,7 +11,7 @@ public class BancoDeProfessores {
     public static Professor[] todos() {
         return new Professor[] {
             new Professor(
-                    "Andrea", 45, 8, 4,
+                    "Andrea", 50, 9, 4,
                     new Ataque("Questão Bônus", 3,
                             "assets/images/ataques/andrea_questao_bonus.png"),
                     new Ataque("Revisão Surpresa", 6,
@@ -44,7 +44,7 @@ public class BancoDeProfessores {
                             "assets/images/ataques/herculao_demonstracao.png")
             ),
             new Professor(
-                    "Paiola", 50, 9, 4,
+                    "Paiola", 60, 8, 6,
                     new Ataque("Chamada Oral", 3,
                             "assets/images/ataques/paiola_chamada.png"),
                     new Ataque("Trabalho Acumulado", 7,
