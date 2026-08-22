@@ -30,8 +30,10 @@ src/
 └── personagens/     (personagens e banco de professores — Daniel)
 
 assets/
-├── images/        (sprites)
-└── sounds/        (se a gente usar som)
+└── images/          (sprites usados pelo jogo)
+
+docs/
+└── refs/            (fotos e folhas de sprites de referência)
 ```
 
 Existem somente quatro pacotes, um para cada parte do grupo. Assim os arquivos
