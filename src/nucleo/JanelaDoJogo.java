@@ -14,6 +14,11 @@ import personagens.Professor;
 // Janela principal do jogo.
 public class JanelaDoJogo extends JFrame {
 
+    private static final String TELA_MENU = "menu";
+    private static final String TELA_MAPA = "mapa";
+    private static final String TELA_BATALHA = "batalha";
+    private static final String TELA_FINAL = "fim";
+
     private CardLayout layout;
     private JPanel painelPrincipal;
     private Jogador jogador;
@@ -25,18 +30,17 @@ public class JanelaDoJogo extends JFrame {
         super("Carlão");
         layout = new CardLayout();
         painelPrincipal = new JPanel(layout);
-        jogador = new Jogador("Carlão", 100, 12, 5);
         professorDeTeste = BancoDeProfessores.todos()[0];
 
         configurarJanela();
         registrarTelas();
-        mostrarTela("menu");
+        mostrarTela(TELA_MENU);
     }
 
     private void configurarJanela() {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(new Dimension(800, 600));
-        setMinimumSize(new Dimension(640, 480));
+        setSize(new Dimension(1000, 650));
+        setMinimumSize(new Dimension(800, 520));
         setLocationRelativeTo(null);
         setContentPane(painelPrincipal);
     }
@@ -47,38 +51,66 @@ public class JanelaDoJogo extends JFrame {
         telaBatalha = new TelaBatalha(this);
         telaFinal = new TelaFinal(this);
 
-        painelPrincipal.add(telaInicial, "menu");
-        painelPrincipal.add(telaMapa, "mapa");
-        painelPrincipal.add(telaBatalha, "batalha");
-        painelPrincipal.add(telaFinal, "fim");
+        painelPrincipal.add(telaInicial, TELA_MENU);
+        painelPrincipal.add(telaMapa, TELA_MAPA);
+        painelPrincipal.add(telaBatalha, TELA_BATALHA);
+        painelPrincipal.add(telaFinal, TELA_FINAL);
     }
 
     private void mostrarTela(String nome) {
         layout.show(painelPrincipal, nome);
     }
 
+    public void iniciarJogo(String nomeDigitado) {
+        String nome = nomeDigitado == null ? "" : nomeDigitado.trim();
+        if (nome.isEmpty()) {
+            nome = "Aluno";
+        }
+
+        jogador = new Jogador(nome, 100, 12, 5);
+        professorDeTeste.restaurarVida();
+        mostrarTela(TELA_MAPA);
+    }
+
     public void mostrarMapa() {
-        mostrarTela("mapa");
+        mostrarTela(TELA_MAPA);
     }
 
     public void iniciarBatalha() {
+        if (jogador == null) {
+            mostrarTela(TELA_MENU);
+            return;
+        }
+
         telaBatalha.preparar(jogador, professorDeTeste);
-        mostrarTela("batalha");
+        mostrarTela(TELA_BATALHA);
     }
 
     public void finalizarBatalha(ResultadoBatalha resultado) {
         if (resultado == ResultadoBatalha.FUGA) {
-            mostrarTela("mapa");
+            mostrarTela(TELA_MAPA);
             return;
         }
 
-        telaFinal.mostrarResultado(resultado == ResultadoBatalha.VITORIA);
-        mostrarTela("fim");
+        boolean venceu = resultado == ResultadoBatalha.VITORIA;
+        telaFinal.mostrarResultado(venceu, jogador.getNome());
+        mostrarTela(TELA_FINAL);
     }
 
-    public void reiniciar() {
+    public void continuarDepoisDoResultado(boolean venceu) {
         jogador.restaurarVida();
         professorDeTeste.restaurarVida();
-        mostrarTela("menu");
+
+        if (venceu) {
+            mostrarTela(TELA_MAPA);
+        } else {
+            iniciarBatalha();
+        }
+    }
+
+    public void voltarAoMenu() {
+        jogador = null;
+        professorDeTeste.restaurarVida();
+        mostrarTela(TELA_MENU);
     }
 }
