@@ -15,32 +15,24 @@ public class PersonagemMapa {
     private int direcao=0;
     private long ultAnimacao;
     private final int[][][] recortes = {
-
-        // CIMA
         {
             {64, 71, 118, 201},
             {221, 71, 118, 201},
             {387, 71, 117, 201},
             {552, 71, 117, 201}
         },
-
-        // BAIXO
         {
             {71, 283, 114, 205},
             {227, 283, 116, 205},
             {390, 283, 114, 205},
             {552, 283, 115, 205}
         },
-
-        // ESQUERDA
         {
             {67, 501, 109, 195},
             {227, 501, 110, 193},
             {387, 501, 109, 193},
             {553, 503, 108, 193}
         },
-
-        // DIREITA
         {
             {67, 717, 109, 195},
             {229, 717, 107, 193},
@@ -64,7 +56,7 @@ public class PersonagemMapa {
             frame=0;
             return;
         }
-        if(System.currentTimeMillis()- ultAnimacao>150){
+        if(System.currentTimeMillis()- ultAnimacao>120){
             frame++;
             if(frame>=4){
                 frame=0;
@@ -106,7 +98,7 @@ public class PersonagemMapa {
                 imagem,
                 xTela,
                 yTela,
-                58,
+                52,
                 92,
                 null
         );
