@@ -1,39 +1,292 @@
 package mapa;
 
-import java.awt.BorderLayout;
-import java.awt.Font;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.SwingConstants;
+import java.awt.*;
+import java.awt.event.*;
+import java.awt.geom.Rectangle2D;
+
+import javax.swing.*;
 import nucleo.JanelaDoJogo;
 
 // Tela temporária do mapa.
-public class TelaMapa extends JPanel {
+public class TelaMapa extends JPanel implements ActionListener{
 
-    public TelaMapa(JanelaDoJogo janela) {
-        setLayout(new BorderLayout(16, 16));
-        setBorder(BorderFactory.createEmptyBorder(48, 48, 48, 48));
+    private JanelaDoJogo janela;
+    private Timer timer;
+    private final MapaTiled mapaTiled;
+    private int jogadorX;
+    private int jogadorY;
+    private int cameraX=0;
+    private int cameraY=0;
+    private int vel=4;
+    private boolean cima;
+    private boolean baixo;
+    private boolean direita;
+    private boolean esquerda;
+    private PersonagemMapa carlao;
+    private final int CIMA =0;
+    private final int BAIXO =1;
+    private final int ESQUERDA=2;
+    private final int DIREITA=3;
+    private int direcaoAtual=BAIXO;
+    private static final int LARGURA_SPRITE=52;
+    private static final int ALTURA_SPRITE=92;
+    private static final int HITBOX_X=12;
+    private static final int HITBOX_Y=72;
+    private static final int HITBOX_LARGURA=28;
+    private static final int HITBOX_ALTURA=18;
+    private boolean mostrarHitboxes=false;
 
-        JLabel titulo = new JLabel("Mapa — esqueleto do módulo do Rossi",
-                SwingConstants.CENTER);
-        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 28f));
-        add(titulo, BorderLayout.NORTH);
+    
 
-        JLabel instrucao = new JLabel(
-                "Substituir este painel pelo mapa, movimentação e colisões.",
-                SwingConstants.CENTER);
-        add(instrucao, BorderLayout.CENTER);
+    public TelaMapa(JanelaDoJogo janela){
+        this.janela=janela;
+        setFocusable(true);
+        mapaTiled= new MapaTiled("assets/images/mapa/mapa.tmx");
+        if(mapaTiled.temSpawn()){
+            jogadorX = mapaTiled.getSpawnX()- LARGURA_SPRITE / 2;
+            jogadorY = mapaTiled.getSpawnY()- 84;
+        }else{
+            jogadorX = 1700;
+            jogadorY = 1500;
+        }
+        carlao =new PersonagemMapa("assets/images/carlao1sprites.png", jogadorX, jogadorY);
+        carlao.setDirecao(BAIXO);
+        configurarTeclas();
+        timer= new Timer(16, this);
+        timer.start();
+    }
+    
+    private void configurarTeclas(){
+        InputMap input= getInputMap(WHEN_IN_FOCUSED_WINDOW);
+        ActionMap action = getActionMap();
 
-        JButton encontro = new JButton("Simular encontro com professor");
-        encontro.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evento) {
-                janela.iniciarBatalha();
+        input.put(KeyStroke.getKeyStroke("pressed W"), "cimaPressionado");
+        input.put(KeyStroke.getKeyStroke("released W"), "cimaSolto");
+        input.put(KeyStroke.getKeyStroke("pressed S"), "baixoPressionado");
+        input.put(KeyStroke.getKeyStroke("released S"), "baixoSolto");
+        input.put(KeyStroke.getKeyStroke("pressed D"), "direitaPressionado");
+        input.put(KeyStroke.getKeyStroke("released D"), "direitaSolto");
+        input.put(KeyStroke.getKeyStroke("pressed A"), "esquerdaPressionado");
+        input.put(KeyStroke.getKeyStroke("released A"), "esquerdaSolto");
+        input.put(KeyStroke.getKeyStroke(KeyEvent.VK_E,0, false),"interagir");
+        input.put(KeyStroke.getKeyStroke("pressed H"), "hitboxes" );
+        // fazendo as teclas de movi funcionarem
+
+        action.put("cimaPressionado", new AbstractAction() {
+            public void actionPerformed ( ActionEvent e){
+                cima = true;;
             }
         });
-        add(encontro, BorderLayout.SOUTH);
+
+        action.put("cimaSolto", new AbstractAction() {
+            public void actionPerformed ( ActionEvent e){
+                cima = false;
+            }
+        });
+
+        action.put("baixoPressionado", new AbstractAction() {
+            public void actionPerformed ( ActionEvent e){
+                baixo = true;
+            }
+        });
+
+        action.put("baixoSolto", new AbstractAction() {
+            public void actionPerformed ( ActionEvent e){
+                baixo = false;
+            }
+        });
+
+        action.put("direitaPressionado", new AbstractAction() {
+            public void actionPerformed ( ActionEvent e){
+                direita = true;
+            }
+        });
+
+        action.put("direitaSolto", new AbstractAction() {
+            public void actionPerformed ( ActionEvent e){
+                direita = false;
+            }
+        });
+
+        action.put("esquerdaPressionado", new AbstractAction() {
+            public void actionPerformed ( ActionEvent e){
+                esquerda = true;
+            }
+        });
+
+        action.put("esquerdaSolto", new AbstractAction() {
+            public void actionPerformed ( ActionEvent e){
+                esquerda = false;
+            }
+        });
+        action.put("interagir", new AbstractAction() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                System.out.println("E FOI PRESSIONADO");
+                interagir();
+            }
+        }
+        );
+        action.put("hitboxes",new AbstractAction() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                mostrarHitboxes =!mostrarHitboxes;repaint();
+                }
+            }
+        );
+
+
     }
+    private boolean podeAndar(int x, int y){
+        Rectangle2D hitbox = criarHitbox(x, y );
+
+        if (hitbox.getMinX() < 0 || hitbox.getMinY() < 0|| hitbox.getMaxX() > mapaTiled .getLarguraPixels()|| hitbox.getMaxY()> mapaTiled.getAlturaPixels()) {
+            return false;
+        }
+
+        if (mapaTiled.colide(hitbox)) {
+            return false;
+        }
+
+        if (mapaTiled.colideProfessor(hitbox)) {
+            return false;
+        }
+
+        return true;
+
+    }
+    private Rectangle2D criarAreaInteracao() {
+        Rectangle2D hitbox =criarHitbox(jogadorX, jogadorY);
+        double x = hitbox.getX();
+        double y = hitbox.getY();
+        double w =hitbox.getWidth();
+        double h = hitbox.getHeight();
+
+        if (direcaoAtual == CIMA) {
+            return new Rectangle2D.Double( x - 8, y - 42, w + 16, 42);
+        }
+
+        if (direcaoAtual == BAIXO) {
+            return new Rectangle2D.Double( x - 8, y + h, w + 16, 42);
+        }
+        if (direcaoAtual == ESQUERDA) {
+            return new Rectangle2D.Double( x - 42, y - 8, 42, h + 16);
+        }
+
+        return new Rectangle2D.Double(x + w, y - 8,42, h + 16 );
+    }
+
+    private void atualizarJogador(){
+        boolean andando=cima||baixo|| direita|| esquerda;
+        if (cima) {
+            tentarMover( 0, -vel);
+            direcaoAtual= CIMA;
+        }
+        if (baixo) {
+            tentarMover(0, vel);
+        direcaoAtual= BAIXO;
+        }
+        if (esquerda) {
+            tentarMover(-vel, 0);
+            direcaoAtual= ESQUERDA;
+        }
+        if (direita) {
+            tentarMover( vel,0);
+            direcaoAtual=DIREITA;
+        }
+        carlao.setDirecao( direcaoAtual );
+
+        carlao.setPosicao(jogadorX, jogadorY);
+        carlao.atualizarAnimacao(andando);
+    }
+
+    private Rectangle2D criarHitbox(int x, int y) {
+        return new Rectangle2D.Double(x + HITBOX_X,y + HITBOX_Y,HITBOX_LARGURA,HITBOX_ALTURA);
+    }
+
+    private void tentarMover(int dx,int dy) {
+        int novoX = jogadorX + dx;
+        int novoY =jogadorY + dy;
+        if (podeAndar(novoX,novoY)) {
+            jogadorX = novoX;
+            jogadorY =  novoY;
+        }
+    }
+    private void interagir(){
+         Rectangle2D areaInteracao=criarAreaInteracao();
+        TriggerProfessor professor= mapaTiled.procurarProfessor(areaInteracao );
+        if (professor == null) {
+            System.out.println("Nenhum professor " + "na frente do Carlão." );
+            return;
+        }
+        System.out.println( "Professor encontrado: "  + professor.getNome());
+        JOptionPane.showMessageDialog( this,"Você desafiou " + professor.getNome() + "!");
+
+
+        janela.iniciarBatalha();
+        
+    }
+
+    private void atualizarCamera(){
+        cameraX= jogadorX+ LARGURA_SPRITE / 2 - getWidth() / 2;
+        cameraY=jogadorY+ ALTURA_SPRITE / 2 - getHeight() / 2;
+        int maxX=mapaTiled.getLarguraPixels()- getWidth();
+        int maxY= mapaTiled.getAlturaPixels() - getHeight();
+        if (maxX < 0) {
+            maxX = 0;
+        }
+        if (maxY < 0) {
+            maxY = 0;
+        }
+        if (cameraX < 0) {
+            cameraX = 0;
+        }
+        if (cameraY < 0) {
+            cameraY = 0;
+        }
+        if (cameraX > maxX) {
+            cameraX = maxX;
+        }
+        if (cameraY > maxY) {
+            cameraY = maxY;
+        }
+    }
+    
+    private void desenharJogador(Graphics2D g2){
+        carlao.desenhar(g2,cameraX,cameraY);
+    }
+
+    private void desenharDebugJogador(Graphics2D g2) {
+        Rectangle2D hitbox =criarHitbox( jogadorX, jogadorY);
+        Rectangle2D interacao = criarAreaInteracao();
+        // amarelo = pés do Carlão
+        g2.setColor(new Color( 255, 255, 0,180));
+        g2.draw(new Rectangle2D.Double( hitbox.getX()- cameraX,hitbox.getY()-cameraY, hitbox.getWidth(),hitbox.getHeight()));
+        // rosa = alcance do E
+        g2.setColor( new Color(255, 0, 255, 180));
+        g2.draw(new Rectangle2D.Double(interacao.getX()- cameraX,interacao.getY() - cameraY, interacao.getWidth(), interacao.getHeight() ));
+    }
+    @Override
+    protected void paintComponent(Graphics g){
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setRenderingHint(
+            RenderingHints.KEY_INTERPOLATION,
+            RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
+        );
+        mapaTiled.desenhar(g2,cameraX,cameraY);
+        desenharJogador(g2);
+        if (mostrarHitboxes) {
+            mapaTiled.desenharDebug( g2,cameraX, cameraY);
+            desenharDebugJogador(g2);
+        }
+    }
+    @Override
+    public void actionPerformed(ActionEvent e){
+        atualizarJogador();
+        atualizarCamera();
+        repaint();
+    }
+
+    
 }
