@@ -3,8 +3,15 @@ package personagens;
 // Professor usado como inimigo.
 public class Professor extends Personagem {
 
-    public Professor(String nome, int vidaMaxima, int ataque, int defesa) {
+    private String caminhoImagem; // NOVO ATRIBUTO
+
+    public Professor(String nome, int vidaMaxima, int ataque, int defesa, String caminhoImagem) {
         super(nome, vidaMaxima, ataque, defesa);
+        this.caminhoImagem = caminhoImagem;
+    }
+
+    public String getCaminhoImagem() {
+        return caminhoImagem;
     }
 
     @Override

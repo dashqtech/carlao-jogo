@@ -17,16 +17,17 @@ import personagens.Jogador;
 import personagens.Professor;
 import javax.swing.ImageIcon;
 
-// Tela temporária usada para testar a batalha.
 public class TelaBatalha extends JPanel {
-
 
     private JLabel labelNomeJogador;
     private JLabel labelNomeProfessor;
     private JProgressBar barraVidaJogador;
     private JProgressBar barraVidaProfessor;
 
-    // isso aqui vai mudar ainda
+    // ATRIBUTOS PARA AS IMAGENS:
+    private JLabel spriteJogador;
+    private JLabel spriteProfessor;
+
     private int vidaJogadorAtual = 100;
     private int vidaProfessorAtual = 100;
 
@@ -36,7 +37,7 @@ public class TelaBatalha extends JPanel {
 
         JPanel painelPersonagens = new JPanel(new GridLayout(1, 2, 40, 0));
 
-        // parte do carlao
+        // parte do carlao (Jogador)
         JPanel painelJogador = new JPanel(new BorderLayout(0, 8));
         labelNomeJogador = new JLabel("Carlao", SwingConstants.CENTER);
         barraVidaJogador = new JProgressBar(0, 100);
@@ -44,10 +45,10 @@ public class TelaBatalha extends JPanel {
         barraVidaJogador.setForeground(Color.GREEN);
 
         ImageIcon imagemCarlao = new ImageIcon("assets/images/carlao sprites.png");
-        JLabel spriteCarlao = new JLabel(imagemCarlao, SwingConstants.CENTER);
+        spriteJogador = new JLabel(imagemCarlao, SwingConstants.CENTER);
 
         painelJogador.add(labelNomeJogador, BorderLayout.NORTH);
-        painelJogador.add(spriteCarlao, BorderLayout.CENTER);
+        painelJogador.add(spriteJogador, BorderLayout.CENTER);
         painelJogador.add(barraVidaJogador, BorderLayout.SOUTH);
 
         // parte do professor
@@ -57,9 +58,9 @@ public class TelaBatalha extends JPanel {
         barraVidaProfessor.setStringPainted(true);
         barraVidaProfessor.setForeground(Color.RED);
 
-        // isso aqui preciso pensar em algo pra mudar dependendo do professor mas por enquanto vo deixar qlqr um pra testar
+        // Imagem provisória que será trocada no método preparar()
         ImageIcon imagemProfessor = new ImageIcon("assets/images/paiola sprites.png");
-        JLabel spriteProfessor = new JLabel(imagemProfessor, SwingConstants.CENTER);
+        spriteProfessor = new JLabel(imagemProfessor, SwingConstants.CENTER);
 
         painelProfessor.add(labelNomeProfessor, BorderLayout.NORTH);
         painelProfessor.add(spriteProfessor, BorderLayout.CENTER);
@@ -69,6 +70,7 @@ public class TelaBatalha extends JPanel {
         painelPersonagens.add(painelJogador);
         painelPersonagens.add(painelProfessor);
         add(painelPersonagens, BorderLayout.CENTER);
+
         // --- PAINEL DE AÇÕES (Sul) ---
         JPanel painelAcoes = new JPanel(new GridLayout(2, 2, 8, 8));
         painelAcoes.setBorder(BorderFactory.createTitledBorder("Ações"));
@@ -116,7 +118,8 @@ public class TelaBatalha extends JPanel {
         labelNomeJogador.setText(jogador.getNome());
         labelNomeProfessor.setText(professor.getNome());
 
-        // Exemplo: Substitua 100 por jogador.getVidaMaxima() se existir
+        spriteProfessor.setIcon(new ImageIcon(professor.getCaminhoImagem()));
+
         barraVidaJogador.setMaximum(100);
         barraVidaProfessor.setMaximum(100);
 

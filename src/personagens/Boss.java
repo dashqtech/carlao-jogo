@@ -1,10 +1,11 @@
 package personagens;
 
-// Professor mais forte que aparece no final.
 public class Boss extends Professor {
 
-    public Boss(String nome, int vidaMaxima, int ataque, int defesa) {
-        super(nome, vidaMaxima, ataque, defesa);
+    // Adicionado o parâmetro String caminhoImagem
+    public Boss(String nome, int vidaMaxima, int ataque, int defesa, String caminhoImagem) {
+        // Agora o super() recebe a imagem também
+        super(nome, vidaMaxima, ataque, defesa, caminhoImagem);
     }
 
     @Override

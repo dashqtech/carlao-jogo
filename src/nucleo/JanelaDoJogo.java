@@ -22,7 +22,9 @@ public class JanelaDoJogo extends JFrame {
     private CardLayout layout;
     private JPanel painelPrincipal;
     private Jogador jogador;
-    private Professor professorDeTeste;
+
+    private Professor professorAtual;
+
     private TelaBatalha telaBatalha;
     private TelaFinal telaFinal;
 
@@ -30,7 +32,8 @@ public class JanelaDoJogo extends JFrame {
         super("Carlão");
         layout = new CardLayout();
         painelPrincipal = new JPanel(layout);
-        professorDeTeste = BancoDeProfessores.todos()[0];
+
+        professorAtual = BancoDeProfessores.todos()[0];
 
         configurarJanela();
         registrarTelas();
@@ -68,7 +71,7 @@ public class JanelaDoJogo extends JFrame {
         }
 
         jogador = new Jogador(nome, 100, 12, 5);
-        professorDeTeste.restaurarVida();
+        professorAtual.restaurarVida();
         mostrarTela(TELA_MAPA);
     }
 
@@ -76,13 +79,21 @@ public class JanelaDoJogo extends JFrame {
         mostrarTela(TELA_MAPA);
     }
 
-    public void iniciarBatalha() {
+    public void iniciarBatalha(String nomeInimigo) {
         if (jogador == null) {
             mostrarTela(TELA_MENU);
             return;
         }
 
-        telaBatalha.preparar(jogador, professorDeTeste);
+        // Procura no banco de professores quem é o professor com esse nome
+        for (Professor p : BancoDeProfessores.todos()) {
+            if (p.getNome().equalsIgnoreCase(nomeInimigo)) {
+                professorAtual = p;
+                break;
+            }
+        }
+
+        telaBatalha.preparar(jogador, professorAtual);
         mostrarTela(TELA_BATALHA);
     }
 
@@ -99,18 +110,19 @@ public class JanelaDoJogo extends JFrame {
 
     public void continuarDepoisDoResultado(boolean venceu) {
         jogador.restaurarVida();
-        professorDeTeste.restaurarVida();
+        professorAtual.restaurarVida();
 
         if (venceu) {
             mostrarTela(TELA_MAPA);
         } else {
-            iniciarBatalha();
+            // Se ele for derrotado e for tentar de novo, repassa o nome
+            iniciarBatalha(professorAtual.getNome());
         }
     }
 
     public void voltarAoMenu() {
         jogador = null;
-        professorDeTeste.restaurarVida();
+        professorAtual.restaurarVida();
         mostrarTela(TELA_MENU);
     }
 }

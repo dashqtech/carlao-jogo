@@ -213,18 +213,16 @@ public class TelaMapa extends JPanel implements ActionListener{
         }
     }
     private void interagir(){
-         Rectangle2D areaInteracao=criarAreaInteracao();
-        TriggerProfessor professor= mapaTiled.procurarProfessor(areaInteracao );
+        Rectangle2D areaInteracao = criarAreaInteracao();
+        TriggerProfessor professor = mapaTiled.procurarProfessor(areaInteracao);
         if (professor == null) {
-            System.out.println("Nenhum professor " + "na frente do Carlão." );
+            System.out.println("Nenhum professor na frente do Carlão.");
             return;
         }
-        System.out.println( "Professor encontrado: "  + professor.getNome());
-        JOptionPane.showMessageDialog( this,"Você desafiou " + professor.getNome() + "!");
+        System.out.println("Professor encontrado: " + professor.getNome());
+        JOptionPane.showMessageDialog(this, "Você desafiou " + professor.getNome() + "!");
 
-
-        janela.iniciarBatalha();
-        
+        janela.iniciarBatalha(professor.getNome());
     }
 
     private void atualizarCamera(){
