@@ -7,6 +7,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.Random;
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -22,8 +23,8 @@ import java.awt.Image;
 import nucleo.JanelaDoJogo;
 import personagens.Jogador;
 import personagens.Professor;
+import personagens.Habilidade;
 
-// Tela usada para a batalha.
 public class TelaBatalha extends JPanel {
 
     private JLabel labelNomeJogador;
@@ -38,22 +39,28 @@ public class TelaBatalha extends JPanel {
     private int vidaJogadorAtual = 100;
     private int vidaProfessorAtual = 100;
 
+    private Professor professorAtual;
+
+    // Habilidades fixas do Carlão
+    private Habilidade hab1 = new Habilidade("Ataque corcunda", 20, false);
+    private Habilidade hab2 = new Habilidade("cajusemkopo", 25, true);
+    private Habilidade hab3 = new Habilidade("porrada com a shoulder", 30, false);
+
     public TelaBatalha(JanelaDoJogo janela) {
         setLayout(new BorderLayout(16,16));
         setBorder(BorderFactory.createEmptyBorder(24,24,24,24));
 
         JPanel painelPersonagens = new JPanel(new GridLayout(1, 2, 40, 0));
         painelPersonagens.setOpaque(false);
+
         try {
-            // Tentei ajustar o caminho baseado na sua primeira print.
-            // Se ainda der erro, o Java vai escrever no console do seu editor!
             imagemFundo = ImageIO.read(new File("assets/images/imagemBatalha.png"));
         } catch (Exception e) {
-            System.out.println("ERRO: Não foi possível carregar o fundo. Verifique o caminho!");
+            System.out.println("ERRO: Não foi possível carregar o fundo.");
             e.printStackTrace();
         }
 
-        // parte do carlao (Jogador)
+        // Painel Jogador (Carlão)
         JPanel painelJogador = new JPanel(new BorderLayout(0, 8));
         painelJogador.setOpaque(false);
         labelNomeJogador = new JLabel("Carlao", SwingConstants.CENTER);
@@ -68,7 +75,7 @@ public class TelaBatalha extends JPanel {
         painelJogador.add(spriteJogador, BorderLayout.CENTER);
         painelJogador.add(barraVidaJogador, BorderLayout.SOUTH);
 
-        // parte do professor
+        // Painel Professor
         JPanel painelProfessor = new JPanel(new BorderLayout(0, 8));
         painelProfessor.setOpaque(false);
         labelNomeProfessor = new JLabel("Professor", SwingConstants.CENTER);
@@ -76,7 +83,6 @@ public class TelaBatalha extends JPanel {
         barraVidaProfessor.setStringPainted(true);
         barraVidaProfessor.setForeground(Color.RED);
 
-        // Imagem provisória
         ImageIcon imagemProfessor = new ImageIcon("assets/images/paiola sprites.png");
         spriteProfessor = new JLabel(imagemProfessor, SwingConstants.CENTER);
 
@@ -84,66 +90,47 @@ public class TelaBatalha extends JPanel {
         painelProfessor.add(spriteProfessor, BorderLayout.CENTER);
         painelProfessor.add(barraVidaProfessor, BorderLayout.SOUTH);
 
-        // Adicionando ao painel central
         painelPersonagens.add(painelJogador);
         painelPersonagens.add(painelProfessor);
         add(painelPersonagens, BorderLayout.CENTER);
 
-        // --- PAINEL DE AÇÕES (Sul) ---
+        // Painel de Ações com os botões das habilidades do Carlão
         JPanel painelAcoes = new JPanel(new GridLayout(2, 2, 8, 8));
-        painelAcoes.setBorder(BorderFactory.createTitledBorder("Ações"));
+        painelAcoes.setBorder(BorderFactory.createTitledBorder("Habilidades"));
 
-        JButton btnAtacar = new JButton("Atacar");
-        btnAtacar.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evento) {
-                realizarTurno(janela);
-            }
-        });
+        JButton btnHab1 = new JButton(hab1.getNome());
+        btnHab1.addActionListener(e -> realizarTurno(hab1, janela));
 
-        JButton btnDefender = new JButton("Defender");
-        btnDefender.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evento) {
-                // Lógica de defesa
-                JOptionPane.showMessageDialog(null, "Você se defendeu!");
-            }
-        });
+        JButton btnHab2 = new JButton(hab2.getNome() + " (Cura)");
+        btnHab2.addActionListener(e -> realizarTurno(hab2, janela));
 
-        JButton btnItem = new JButton("Usar Item");
-        btnItem.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evento) {
-                // Lógica de cura
-                vidaJogadorAtual = Math.min(100, vidaJogadorAtual + 20);
-                atualizarBarras();
-            }
-        });
+        JButton btnHab3 = new JButton(hab3.getNome());
+        btnHab3.addActionListener(e -> realizarTurno(hab3, janela));
 
         JButton btnFugir = new JButton("Fugir");
-        btnFugir.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evento) {
-                janela.finalizarBatalha(ResultadoBatalha.FUGA);
-            }
-        });
+        btnFugir.addActionListener(e -> janela.finalizarBatalha(ResultadoBatalha.FUGA));
 
-        painelAcoes.add(btnAtacar);
-        painelAcoes.add(btnDefender);
-        painelAcoes.add(btnItem);
+        painelAcoes.add(btnHab1);
+        painelAcoes.add(btnHab2);
+        painelAcoes.add(btnHab3);
         painelAcoes.add(btnFugir);
 
         add(painelAcoes, BorderLayout.SOUTH);
     }
 
     public void preparar(Jogador jogador, Professor professor) {
+        this.professorAtual = professor;
+
         labelNomeJogador.setText(jogador.getNome());
         labelNomeProfessor.setText(professor.getNome());
 
-        // Atualiza a imagem recortando apenas a parte direita da sprite sheet
         spriteProfessor.setIcon(recortarRetrato(professor.getCaminhoImagem()));
 
         barraVidaJogador.setMaximum(100);
-        barraVidaProfessor.setMaximum(100);
+        barraVidaProfessor.setMaximum(professor.getVidaMaxima());
 
         vidaJogadorAtual = 100;
-        vidaProfessorAtual = 100;
+        vidaProfessorAtual = professor.getVidaMaxima();
         atualizarBarras();
     }
 
@@ -154,21 +141,18 @@ public class TelaBatalha extends JPanel {
             int larguraRecorte = folhaCompleta.getWidth() / 4;
             int alturaRecorte = folhaCompleta.getHeight();
             int posicaoX = folhaCompleta.getWidth() - larguraRecorte;
-            int posicaoY = 0;
 
-            // Faz o recorte
-            BufferedImage retrato = folhaCompleta.getSubimage(posicaoX, posicaoY, larguraRecorte, alturaRecorte);
+            BufferedImage retrato = folhaCompleta.getSubimage(posicaoX, 0, larguraRecorte, alturaRecorte);
 
-            // REDIMENSIONAMENTO PARA CABER NA TELA
-            int novaAltura = 320; // Altura em pixels
-            int novaLargura = (retrato.getWidth() * novaAltura) / retrato.getHeight(); // Mantém a proporção do corpo
+            int novaAltura = 320;
+            int novaLargura = (retrato.getWidth() * novaAltura) / retrato.getHeight();
 
             java.awt.Image imagemEscalada = retrato.getScaledInstance(novaLargura, novaAltura, java.awt.Image.SCALE_SMOOTH);
 
             return new ImageIcon(imagemEscalada);
 
         } catch (Exception e) {
-            System.out.println("Erro ao recortar imagem (carregando original): " + caminhoImagem);
+            System.out.println("Erro ao recortar imagem: " + caminhoImagem);
             return new ImageIcon(caminhoImagem);
         }
     }
@@ -181,22 +165,35 @@ public class TelaBatalha extends JPanel {
         barraVidaProfessor.setString(vidaProfessorAtual + " / " + barraVidaProfessor.getMaximum());
     }
 
-    private void realizarTurno(JanelaDoJogo janela) {
-        // 1. Jogador ataca
-        int danoNoProfessor = 25;
-        vidaProfessorAtual -= danoNoProfessor;
+    private void realizarTurno(Habilidade habJogador, JanelaDoJogo janela) {
+        // 1. Turno do Jogador
+        if (habJogador.isEhCura()) {
+            vidaJogadorAtual = Math.min(100, vidaJogadorAtual + habJogador.getValor());
+            JOptionPane.showMessageDialog(this, "Você usou " + habJogador.getNome() + " e recuperou " + habJogador.getValor() + " de vida!");
+        } else {
+            vidaProfessorAtual -= habJogador.getValor();
+            JOptionPane.showMessageDialog(this, "Você usou " + habJogador.getNome() + " causou " + habJogador.getValor() + " de dano!");
+        }
 
         if (vidaProfessorAtual <= 0) {
             vidaProfessorAtual = 0;
             atualizarBarras();
-            JOptionPane.showMessageDialog(this, "Você derrotou o professor!");
+            JOptionPane.showMessageDialog(this, "Você derrotou " + professorAtual.getNome() + "!");
             janela.finalizarBatalha(ResultadoBatalha.VITORIA);
             return;
         }
 
-        // 2. Professor contra-ataca
-        int danoNoJogador = 15;
-        vidaJogadorAtual -= danoNoJogador;
+        // 2. Turno do Professor (escolhe 1 das 3 habilidades aleatoriamente)
+        Random random = new Random();
+        Habilidade habProf = professorAtual.getHabilidades()[random.nextInt(3)];
+
+        if (habProf.isEhCura()) {
+            vidaProfessorAtual = Math.min(professorAtual.getVidaMaxima(), vidaProfessorAtual + habProf.getValor());
+            JOptionPane.showMessageDialog(this, professorAtual.getNome() + " usou " + habProf.getNome() + " e se curou!");
+        } else {
+            vidaJogadorAtual -= habProf.getValor();
+            JOptionPane.showMessageDialog(this, professorAtual.getNome() + " usou " + habProf.getNome() + " e causou " + habProf.getValor() + " de dano!");
+        }
 
         if (vidaJogadorAtual <= 0) {
             vidaJogadorAtual = 0;
@@ -206,14 +203,12 @@ public class TelaBatalha extends JPanel {
             return;
         }
 
-        // 3. Atualiza interface
         atualizarBarras();
     }
 
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        // Desenha a imagem cobrindo a tela toda
         if (imagemFundo != null) {
             g.drawImage(imagemFundo, 0, 0, getWidth(), getHeight(), this);
         }
