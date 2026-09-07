@@ -43,6 +43,10 @@ public abstract class Personagem {
         return defesa;
     }
 
+    public int getDefesaBase() {
+        return defesa;
+    }
+
     public boolean estaDefendendo() {
         return defendendo;
     }

@@ -6,6 +6,8 @@ import java.awt.geom.Rectangle2D;
 
 import javax.swing.*;
 import nucleo.JanelaDoJogo;
+import personagens.BancoDeProfessores;
+import personagens.Jogador;
 
 // Tela temporária do mapa.
 public class TelaMapa extends JPanel implements ActionListener{
@@ -13,11 +15,11 @@ public class TelaMapa extends JPanel implements ActionListener{
     private JanelaDoJogo janela;
     private Timer timer;
     private final MapaTiled mapaTiled;
-    private int jogadorX;
-    private int jogadorY;
+    private double jogadorX;
+    private double jogadorY;
     private int cameraX=0;
     private int cameraY=0;
-    private int vel=4;
+    private static final double VELOCIDADE = 4.0 * Math.sqrt(2.0);
     private boolean cima;
     private boolean baixo;
     private boolean direita;
@@ -35,11 +37,14 @@ public class TelaMapa extends JPanel implements ActionListener{
     private static final int HITBOX_LARGURA=28;
     private static final int HITBOX_ALTURA=18;
     private boolean mostrarHitboxes=false;
+    private Jogador jogadorAtual;
+    private JLabel labelProgresso;
 
 
 
     public TelaMapa(JanelaDoJogo janela){
         this.janela=janela;
+        setLayout(new BorderLayout());
         setFocusable(true);
         mapaTiled= new MapaTiled("assets/images/mapa/mapa.tmx");
         if(mapaTiled.temSpawn()){
@@ -49,11 +54,54 @@ public class TelaMapa extends JPanel implements ActionListener{
             jogadorX = 1700;
             jogadorY = 1500;
         }
-        carlao =new PersonagemMapa("assets/images/carlao1sprites.png", jogadorX, jogadorY);
+        carlao =new PersonagemMapa(
+                "assets/images/carlao1sprites.png",
+                (int) Math.round(jogadorX),
+                (int) Math.round(jogadorY));
         carlao.setDirecao(BAIXO);
+        montarHud();
         configurarTeclas();
         timer= new Timer(16, this);
         timer.start();
+    }
+
+    private void montarHud() {
+        JPanel painelHud = new JPanel(new BorderLayout(12, 0));
+        painelHud.setOpaque(false);
+        painelHud.setBorder(BorderFactory.createEmptyBorder(14, 16, 0, 16));
+
+        labelProgresso = new JLabel("Professores vencidos: 0/"
+                + BancoDeProfessores.quantidade());
+        labelProgresso.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
+        labelProgresso.setForeground(Color.WHITE);
+        labelProgresso.setBackground(new Color(18, 22, 32, 220));
+        labelProgresso.setOpaque(true);
+        labelProgresso.setBorder(
+                BorderFactory.createEmptyBorder(9, 14, 9, 14));
+
+        JButton habilidades = new JButton("HABILIDADES [TAB]");
+        habilidades.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
+        habilidades.setForeground(Color.WHITE);
+        habilidades.setBackground(new Color(72, 58, 148));
+        habilidades.setFocusPainted(false);
+        habilidades.addActionListener(evento -> abrirHabilidades());
+
+        painelHud.add(labelProgresso, BorderLayout.WEST);
+        painelHud.add(habilidades, BorderLayout.EAST);
+        add(painelHud, BorderLayout.NORTH);
+    }
+
+    public void preparar(Jogador jogador) {
+        jogadorAtual = jogador;
+        labelProgresso.setText("Professores vencidos: "
+                + jogador.getQuantidadeProfessoresVencidos() + "/"
+                + BancoDeProfessores.quantidade());
+        cima = false;
+        baixo = false;
+        direita = false;
+        esquerda = false;
+        requestFocusInWindow();
+        repaint();
     }
 
     private void configurarTeclas(){
@@ -70,6 +118,7 @@ public class TelaMapa extends JPanel implements ActionListener{
         input.put(KeyStroke.getKeyStroke("released A"), "esquerdaSolto");
         input.put(KeyStroke.getKeyStroke(KeyEvent.VK_E,0, false),"interagir");
         input.put(KeyStroke.getKeyStroke("pressed H"), "hitboxes" );
+        input.put(KeyStroke.getKeyStroke("pressed TAB"), "habilidades");
         // fazendo as teclas de movi funcionarem
 
         action.put("cimaPressionado", new AbstractAction() {
@@ -134,10 +183,16 @@ public class TelaMapa extends JPanel implements ActionListener{
                 }
             }
         );
+        action.put("habilidades", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent evento) {
+                abrirHabilidades();
+            }
+        });
 
 
     }
-    private boolean podeAndar(int x, int y){
+    private boolean podeAndar(double x, double y){
         Rectangle2D hitbox = criarHitbox(x, y );
 
         if (hitbox.getMinX() < 0 || hitbox.getMinY() < 0|| hitbox.getMaxX() > mapaTiled .getLarguraPixels()|| hitbox.getMaxY()> mapaTiled.getAlturaPixels()) {
@@ -177,39 +232,61 @@ public class TelaMapa extends JPanel implements ActionListener{
     }
 
     private void atualizarJogador(){
-        boolean andando=cima||baixo|| direita|| esquerda;
-        if (cima) {
-            tentarMover( 0, -vel);
-            direcaoAtual= CIMA;
-        }
-        if (baixo) {
-            tentarMover(0, vel);
-        direcaoAtual= BAIXO;
-        }
-        if (esquerda) {
-            tentarMover(-vel, 0);
-            direcaoAtual= ESQUERDA;
-        }
-        if (direita) {
-            tentarMover( vel,0);
-            direcaoAtual=DIREITA;
+        int eixoX = (direita ? 1 : 0) - (esquerda ? 1 : 0);
+        int eixoY = (baixo ? 1 : 0) - (cima ? 1 : 0);
+        boolean andando = eixoX != 0 || eixoY != 0;
+
+        if (andando) {
+            double comprimento = Math.sqrt(eixoX * eixoX + eixoY * eixoY);
+            double movimentoX = eixoX / comprimento * VELOCIDADE;
+            double movimentoY = eixoY / comprimento * VELOCIDADE;
+            tentarMover(movimentoX, movimentoY);
+
+            if (eixoY < 0) {
+                direcaoAtual = CIMA;
+            } else if (eixoY > 0) {
+                direcaoAtual = BAIXO;
+            }
+            if (eixoX < 0) {
+                direcaoAtual = ESQUERDA;
+            } else if (eixoX > 0) {
+                direcaoAtual = DIREITA;
+            }
         }
         carlao.setDirecao( direcaoAtual );
 
-        carlao.setPosicao(jogadorX, jogadorY);
+        carlao.setPosicao(
+                (int) Math.round(jogadorX),
+                (int) Math.round(jogadorY));
         carlao.atualizarAnimacao(andando);
     }
 
-    private Rectangle2D criarHitbox(int x, int y) {
+    private void abrirHabilidades() {
+        cima = false;
+        baixo = false;
+        direita = false;
+        esquerda = false;
+        janela.mostrarHabilidades();
+    }
+
+    private Rectangle2D criarHitbox(double x, double y) {
         return new Rectangle2D.Double(x + HITBOX_X,y + HITBOX_Y,HITBOX_LARGURA,HITBOX_ALTURA);
     }
 
-    private void tentarMover(int dx,int dy) {
-        int novoX = jogadorX + dx;
-        int novoY =jogadorY + dy;
-        if (podeAndar(novoX,novoY)) {
+    private void tentarMover(double dx, double dy) {
+        double novoX = jogadorX + dx;
+        double novoY = jogadorY + dy;
+        if (podeAndar(novoX, novoY)) {
             jogadorX = novoX;
-            jogadorY =  novoY;
+            jogadorY = novoY;
+            return;
+        }
+
+        if (dx != 0 && podeAndar(jogadorX + dx, jogadorY)) {
+            jogadorX += dx;
+        }
+        if (dy != 0 && podeAndar(jogadorX, jogadorY + dy)) {
+            jogadorY += dy;
         }
     }
     private void interagir(){
@@ -226,8 +303,10 @@ public class TelaMapa extends JPanel implements ActionListener{
     }
 
     private void atualizarCamera(){
-        cameraX= jogadorX+ LARGURA_SPRITE / 2 - getWidth() / 2;
-        cameraY=jogadorY+ ALTURA_SPRITE / 2 - getHeight() / 2;
+        cameraX = (int) Math.round(
+                jogadorX + LARGURA_SPRITE / 2.0 - getWidth() / 2.0);
+        cameraY = (int) Math.round(
+                jogadorY + ALTURA_SPRITE / 2.0 - getHeight() / 2.0);
         int maxX=mapaTiled.getLarguraPixels()- getWidth();
         int maxY= mapaTiled.getAlturaPixels() - getHeight();
         if (maxX < 0) {
@@ -273,6 +352,10 @@ public class TelaMapa extends JPanel implements ActionListener{
             RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
         );
         mapaTiled.desenhar(g2,cameraX,cameraY);
+        if (jogadorAtual != null) {
+            mapaTiled.desenharIndicadoresProgresso(
+                    g2, cameraX, cameraY, jogadorAtual);
+        }
         desenharJogador(g2);
         if (mostrarHitboxes) {
             mapaTiled.desenharDebug( g2,cameraX, cameraY);

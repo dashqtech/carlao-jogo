@@ -91,7 +91,7 @@ public class TelaInicial extends JPanel {
 
         BotaoPixel iniciar = new BotaoPixel("JOGAR");
         configurarTamanho(iniciar, 300, 58);
-        iniciar.addActionListener(evento -> janela.iniciarJogo(""));
+        iniciar.addActionListener(evento -> janela.iniciarJogo());
         painel.add(iniciar);
         painel.add(Box.createVerticalStrut(14));
 

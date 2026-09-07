@@ -4,7 +4,10 @@ import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
@@ -24,8 +27,11 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import personagens.Jogador;
 
 public class MapaTiled {
+    private static final int ALTURA_PROFESSOR_MAPA = 92;
+
     private final List<TilesetInfo> tilesets =new ArrayList<>();
     private final List<Shape> colisoes =new ArrayList<>();
     private final List<TriggerProfessor> professores =new ArrayList<>();
@@ -119,12 +125,102 @@ public class MapaTiled {
             if (!caminhoImagem.toFile().exists()) {
                 throw new IllegalStateException("Imagem nao encontrada: "+ caminhoImagem+ "\nsource no TMX: "+ source);
             }
-            info.image =ImageIO.read(caminhoImagem.toFile());
+            Path caminhoFolha = caminhoFolhaProfessor(source);
+            if (caminhoFolha != null && caminhoFolha.toFile().exists()) {
+                BufferedImage folha = ImageIO.read(caminhoFolha.toFile());
+                info.image = recortarSpriteFrontal(folha);
+            } else {
+                info.image =ImageIO.read(caminhoImagem.toFile());
+            }
             tilesets.add(info);
         }
         tilesets.sort(
                 Comparator.comparingInt(t -> t.firstGid)
         );
+    }
+
+    private Path caminhoFolhaProfessor(String source) {
+        String caminho;
+
+        switch (source) {
+            case "Adobe Express - file (1).png":
+                caminho = "docs/refs/personagens/clayton/clayton1sprites.png";
+                break;
+            case "Adobe Express - file (2).png":
+                caminho = "docs/refs/personagens/herculão/hercules sprites.png";
+                break;
+            case "Adobe Express - file (3).png":
+                caminho = "docs/refs/personagens/papa/papa sprites.png";
+                break;
+            case "Adobe Express - file (4).png":
+                caminho = "docs/refs/personagens/perea/perea sprites.png";
+                break;
+            case "Adobe Express - file (5).png":
+                caminho = "docs/refs/personagens/paiola/paiola sprites.png";
+                break;
+            case "Adobe Express - file (6).png":
+                caminho = "docs/refs/personagens/andrea/andrea sprites.png";
+                break;
+            default:
+                return null;
+        }
+
+        return Paths.get(caminho).toAbsolutePath().normalize();
+    }
+
+    private BufferedImage recortarSpriteFrontal(BufferedImage folha) {
+        int larguraAnimacao = folha.getWidth() > folha.getHeight()
+                ? folha.getWidth() / 2
+                : folha.getWidth();
+        int larguraCelula = larguraAnimacao / 4;
+        int alturaCelula = folha.getHeight() / 4;
+        int inicioY = alturaCelula;
+
+        int menorX = larguraCelula;
+        int menorY = inicioY + alturaCelula;
+        int maiorX = -1;
+        int maiorY = -1;
+
+        for (int y = inicioY; y < inicioY + alturaCelula; y++) {
+            for (int x = 0; x < larguraCelula; x++) {
+                int alpha = folha.getRGB(x, y) >>> 24;
+                if (alpha > 10) {
+                    menorX = Math.min(menorX, x);
+                    menorY = Math.min(menorY, y);
+                    maiorX = Math.max(maiorX, x);
+                    maiorY = Math.max(maiorY, y);
+                }
+            }
+        }
+
+        if (maiorX < menorX || maiorY < menorY) {
+            throw new IllegalStateException("Quadro frontal não encontrado na folha");
+        }
+
+        int margem = 2;
+        menorX = Math.max(0, menorX - margem);
+        menorY = Math.max(inicioY, menorY - margem);
+        maiorX = Math.min(larguraCelula - 1, maiorX + margem);
+        maiorY = Math.min(inicioY + alturaCelula - 1, maiorY + margem);
+
+        int largura = maiorX - menorX + 1;
+        int altura = maiorY - menorY + 1;
+        BufferedImage sprite = new BufferedImage(
+                largura, altura, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D grafico = sprite.createGraphics();
+        grafico.drawImage(
+                folha,
+                0,
+                0,
+                largura,
+                altura,
+                menorX,
+                menorY,
+                maiorX + 1,
+                maiorY + 1,
+                null);
+        grafico.dispose();
+        return sprite;
     }
 
 //camadas malucas demonio n acaba
@@ -182,10 +278,19 @@ public class MapaTiled {
         // sprites individuais --professores
 
         if (ts.tileCount == 1&& ts.columns == 1) {
-            int largura =ts.image.getWidth();
-            int altura=ts.image.getHeight();
-            int yDesenho= y+ tileHeight - altura;
-            g2.drawImage(ts.image,x,yDesenho,null);
+            int larguraOriginal = ts.image.getWidth();
+            int alturaOriginal = ts.image.getHeight();
+            double escala = (double) ALTURA_PROFESSOR_MAPA / alturaOriginal;
+            int largura = (int) Math.round(larguraOriginal * escala);
+            int xDesenho = x + (tileWidth - largura) / 2;
+            int yDesenho = y + tileHeight - ALTURA_PROFESSOR_MAPA;
+            g2.drawImage(
+                    ts.image,
+                    xDesenho,
+                    yDesenho,
+                    largura,
+                    ALTURA_PROFESSOR_MAPA,
+                    null);
             return;
         }
         // tileset normal 32x32
@@ -336,6 +441,49 @@ public class MapaTiled {
 
     public void desenhar(Graphics2D g2,int cameraX,int cameraY) {
         g2.drawImage(imagemMapa,-cameraX,-cameraY,null);
+    }
+
+    public void desenharIndicadoresProgresso(
+            Graphics2D grafico, int cameraX, int cameraY, Jogador jogador) {
+        Graphics2D g2 = (Graphics2D) grafico.create();
+        g2.translate(-cameraX, -cameraY);
+        g2.setRenderingHint(
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
+
+        for (TriggerProfessor professor : professores) {
+            Rectangle2D limite = professor.getArea().getBounds2D();
+            boolean vencido = jogador.venceuProfessor(professor.getNome());
+            String texto = vencido ? "VENCIDO" : "PENDENTE";
+            FontMetrics metricas = g2.getFontMetrics();
+            int largura = metricas.stringWidth(texto) + 30;
+            int altura = 24;
+            int x = (int) Math.round(limite.getCenterX() - largura / 2.0);
+            int y = (int) Math.round(limite.getMinY() - altura - 8);
+
+            Color cor = vencido
+                    ? new Color(27, 155, 91)
+                    : new Color(196, 126, 31);
+            g2.setColor(new Color(0, 0, 0, 130));
+            g2.fillRoundRect(x + 2, y + 3, largura, altura, 12, 12);
+            g2.setColor(new Color(
+                    cor.getRed(), cor.getGreen(), cor.getBlue(), 235));
+            g2.fillRoundRect(x, y, largura, altura, 12, 12);
+            g2.setColor(Color.WHITE);
+            if (vencido) {
+                g2.setStroke(new BasicStroke(
+                        2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.drawLine(x + 8, y + 12, x + 12, y + 16);
+                g2.drawLine(x + 12, y + 16, x + 19, y + 8);
+            }
+            g2.drawString(
+                    texto,
+                    x + 23,
+                    y + (altura - metricas.getHeight()) / 2
+                            + metricas.getAscent());
+        }
+        g2.dispose();
     }
 
     // aperta h pra testar o hitbox

@@ -19,6 +19,8 @@ public class JanelaDoJogo extends JFrame {
     private static final String TELA_MAPA = "mapa";
     private static final String TELA_BATALHA = "batalha";
     private static final String TELA_FINAL = "fim";
+    private static final String TELA_RECOMPENSA = "recompensa";
+    private static final String TELA_HABILIDADES = "habilidades";
 
     private CardLayout layout;
     private JPanel painelPrincipal;
@@ -28,6 +30,10 @@ public class JanelaDoJogo extends JFrame {
 
     private TelaBatalha telaBatalha;
     private TelaFinal telaFinal;
+    private TelaMapa telaMapa;
+    private TelaRecompensa telaRecompensa;
+    private TelaHabilidades telaHabilidades;
+    private boolean conclusaoPendente;
 
     public JanelaDoJogo() {
         super("Carlão");
@@ -45,39 +51,43 @@ public class JanelaDoJogo extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(new Dimension(1000, 650));
         setMinimumSize(new Dimension(800, 520));
+        setUndecorated(true);
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
         setContentPane(painelPrincipal);
     }
 
     private void registrarTelas() {
         TelaInicial telaInicial = new TelaInicial(this);
-        TelaMapa telaMapa = new TelaMapa(this);
+        telaMapa = new TelaMapa(this);
         telaBatalha = new TelaBatalha(this);
         telaFinal = new TelaFinal(this);
+        telaRecompensa = new TelaRecompensa(this);
+        telaHabilidades = new TelaHabilidades(this);
 
         painelPrincipal.add(telaInicial, TELA_MENU);
         painelPrincipal.add(telaMapa, TELA_MAPA);
         painelPrincipal.add(telaBatalha, TELA_BATALHA);
         painelPrincipal.add(telaFinal, TELA_FINAL);
+        painelPrincipal.add(telaRecompensa, TELA_RECOMPENSA);
+        painelPrincipal.add(telaHabilidades, TELA_HABILIDADES);
     }
 
     private void mostrarTela(String nome) {
         layout.show(painelPrincipal, nome);
     }
 
-    public void iniciarJogo(String nomeDigitado) {
-        String nome = nomeDigitado == null ? "" : nomeDigitado.trim();
-        if (nome.isEmpty()) {
-            nome = "Aluno";
-        }
-
-        jogador = new Jogador(nome, 100, 12, 5);
+    public void iniciarJogo() {
+        jogador = new Jogador("Carlão", 100, 12, 5);
         professorAtual.restaurarVida();
-        mostrarTela(TELA_MAPA);
+        mostrarMapa();
     }
 
     public void mostrarMapa() {
         mostrarTela(TELA_MAPA);
+        if (jogador != null) {
+            telaMapa.preparar(jogador);
+        }
     }
 
     public void iniciarBatalha(String nomeInimigo) {
@@ -103,13 +113,60 @@ public class JanelaDoJogo extends JFrame {
         if (resultado == ResultadoBatalha.FUGA) {
             jogador.restaurarVida();
             professorAtual.restaurarVida();
-            mostrarTela(TELA_MAPA);
+            mostrarMapa();
             return;
         }
 
         boolean venceu = resultado == ResultadoBatalha.VITORIA;
-        telaFinal.mostrarResultado(venceu, jogador.getNome());
+        if (venceu) {
+            boolean primeiraVitoria = jogador.registrarVitoria(
+                    professorAtual.getNome());
+            if (primeiraVitoria) {
+                jogador.ganharPontos(1);
+                conclusaoPendente = jogador.getQuantidadeProfessoresVencidos()
+                        >= BancoDeProfessores.quantidade();
+                telaRecompensa.preparar(jogador, professorAtual);
+                mostrarTela(TELA_RECOMPENSA);
+                return;
+            }
+
+            telaFinal.mostrarResultado(
+                    true,
+                    jogador.getNome(),
+                    "Professor já vencido: " + professorAtual.getNome()
+                            + ". Sem nova recompensa.");
+        } else {
+            telaFinal.mostrarResultado(false, jogador.getNome());
+        }
         mostrarTela(TELA_FINAL);
+    }
+
+    public void concluirEscolhaRecompensa(String nomeAtaque) {
+        if (conclusaoPendente) {
+            telaFinal.mostrarVitoriaFinal(
+                    jogador.getNome(), BancoDeProfessores.quantidade());
+            conclusaoPendente = false;
+        } else {
+            telaFinal.mostrarResultado(
+                    true,
+                    jogador.getNome(),
+                    "Novo golpe: " + nomeAtaque
+                            + ". Você ganhou 1 ponto de melhoria.");
+        }
+        mostrarTela(TELA_FINAL);
+    }
+
+    public void mostrarHabilidades() {
+        if (jogador == null) {
+            mostrarTela(TELA_MENU);
+            return;
+        }
+        telaHabilidades.preparar(jogador);
+        mostrarTela(TELA_HABILIDADES);
+    }
+
+    public void fecharHabilidades() {
+        mostrarMapa();
     }
 
     public void continuarDepoisDoResultado(boolean venceu) {
@@ -117,7 +174,7 @@ public class JanelaDoJogo extends JFrame {
         professorAtual.restaurarVida();
 
         if (venceu) {
-            mostrarTela(TELA_MAPA);
+            mostrarMapa();
         } else {
             // Se ele for derrotado e for tentar de novo, repassa o nome
             iniciarBatalha(professorAtual.getNome());
@@ -129,6 +186,7 @@ public class JanelaDoJogo extends JFrame {
             jogador.reiniciarProgresso();
         }
         jogador = null;
+        conclusaoPendente = false;
         professorAtual.restaurarVida();
         mostrarTela(TELA_MENU);
     }

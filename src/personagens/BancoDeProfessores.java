@@ -84,6 +84,10 @@ public class BancoDeProfessores {
         return null;
     }
 
+    public static int quantidade() {
+        return todos().length;
+    }
+
     public static Boss sortearBoss() {
         Professor[] professores = todos();
         Random sorteio = new Random();

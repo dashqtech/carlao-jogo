@@ -41,6 +41,11 @@ public class Ataque {
         return cura;
     }
 
+    public Ataque copiarNoNivelInicial() {
+        int danoInicial = dano - (nivel - 1) * 2;
+        return new Ataque(nome, danoInicial, caminhoImagem, cura);
+    }
+
     public boolean melhorar() {
         if (nivel >= 4) {
             return false;

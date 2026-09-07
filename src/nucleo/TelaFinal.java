@@ -21,6 +21,7 @@ public class TelaFinal extends Tema.PainelGradiente {
 
     private final JLabel mensagem;
     private final JLabel detalhe;
+    private final JLabel categoria;
     private final Tema.Botao continuar;
     private final SimboloResultado simbolo;
     private boolean venceu;
@@ -34,7 +35,7 @@ public class TelaFinal extends Tema.PainelGradiente {
         cartao.setBorder(BorderFactory.createEmptyBorder(35, 48, 40, 48));
         cartao.setPreferredSize(new Dimension(500, 440));
 
-        JLabel categoria = criarEtiqueta("RESULTADO DA BATALHA", 11, Font.BOLD, Tema.TEXTO_SECUNDARIO);
+        categoria = criarEtiqueta("RESULTADO DA BATALHA", 11, Font.BOLD, Tema.TEXTO_SECUNDARIO);
         categoria.setAlignmentX(CENTER_ALIGNMENT);
         cartao.add(categoria);
         cartao.add(Box.createVerticalStrut(18));
@@ -71,22 +72,45 @@ public class TelaFinal extends Tema.PainelGradiente {
     }
 
     public void mostrarResultado(boolean venceu, String nomeJogador) {
+        mostrarResultado(venceu, nomeJogador, null);
+    }
+
+    public void mostrarResultado(
+            boolean venceu, String nomeJogador, String detalhePersonalizado) {
         this.venceu = venceu;
         simbolo.setVitoria(venceu);
+        categoria.setText("RESULTADO DA BATALHA");
 
         if (venceu) {
             setCores(new Color(10, 73, 54), new Color(12, 25, 38));
             mensagem.setText("APROVADO!");
-            detalhe.setText("Parabéns, " + nomeJogador + ". O professor foi derrotado!");
+            detalhe.setText(detalhePersonalizado == null
+                    ? "Parabéns, " + nomeJogador + ". O professor foi derrotado!"
+                    : detalhePersonalizado);
             continuar.setText("CONTINUAR EXPLORANDO");
             continuar.setCorBase(new Color(37, 174, 117));
         } else {
             setCores(new Color(91, 29, 48), new Color(29, 18, 37));
             mensagem.setText("REPROVADO...");
-            detalhe.setText("Calma, " + nomeJogador + ". Toda recuperação merece uma tentativa.");
+            detalhe.setText(detalhePersonalizado == null
+                    ? "Calma, " + nomeJogador
+                            + ". Toda recuperação merece uma tentativa."
+                    : detalhePersonalizado);
             continuar.setText("TENTAR NOVAMENTE");
             continuar.setCorBase(new Color(221, 72, 101));
         }
+    }
+
+    public void mostrarVitoriaFinal(String nomeJogador, int totalProfessores) {
+        venceu = true;
+        simbolo.setVitoria(true);
+        categoria.setText("JORNADA CONCLUÍDA");
+        setCores(new Color(75, 54, 12), new Color(12, 38, 32));
+        mensagem.setText("FORMADO!");
+        detalhe.setText(nomeJogador + " derrotou todos os "
+                + totalProfessores + " professores e venceu o jogo!");
+        continuar.setText("CONTINUAR EXPLORANDO");
+        continuar.setCorBase(new Color(218, 153, 37));
     }
 
     private JLabel criarEtiqueta(String texto, int tamanho, int estilo, Color cor) {

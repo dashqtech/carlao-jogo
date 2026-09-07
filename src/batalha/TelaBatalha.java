@@ -2,6 +2,7 @@ package batalha;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.GridLayout;
 import java.awt.Image;
@@ -23,24 +24,32 @@ import personagens.Personagem;
 import personagens.Professor;
 
 public class TelaBatalha extends JPanel {
+    private static final int ALTURA_RETRATO_BATALHA = 320;
 
     private JLabel labelNomeJogador;
     private JLabel labelNomeProfessor;
     private JProgressBar barraVidaJogador;
     private JProgressBar barraVidaProfessor;
+    private JLabel labelRodada;
+    private JLabel labelTurno;
     private JLabel spriteJogador;
     private JLabel spriteProfessor;
     private Image imagemFundo;
     private JButton[] botoesAtaque;
+    private JButton botaoDefender;
+    private JButton botaoFugir;
 
     private Jogador jogadorAtual;
     private Professor professorAtual;
+    private int rodada;
+    private boolean aguardandoJogador;
 
     public TelaBatalha(JanelaDoJogo janela) {
         setLayout(new BorderLayout(16, 16));
         setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
 
         carregarImagemFundo();
+        montarIndicadorTurno();
         montarPersonagens();
         montarAcoes(janela);
     }
@@ -59,7 +68,7 @@ public class TelaBatalha extends JPanel {
 
         JPanel painelJogador = new JPanel(new BorderLayout(0, 8));
         painelJogador.setOpaque(false);
-        labelNomeJogador = new JLabel("Carlão", SwingConstants.CENTER);
+        labelNomeJogador = criarNomePersonagem("Carlão");
         barraVidaJogador = criarBarraVida(Color.GREEN);
         spriteJogador = new JLabel(
                 new ImageIcon("assets/images/carlao sprites.png"),
@@ -70,7 +79,7 @@ public class TelaBatalha extends JPanel {
 
         JPanel painelProfessor = new JPanel(new BorderLayout(0, 8));
         painelProfessor.setOpaque(false);
-        labelNomeProfessor = new JLabel("Professor", SwingConstants.CENTER);
+        labelNomeProfessor = criarNomePersonagem("Professor");
         barraVidaProfessor = criarBarraVida(Color.RED);
         spriteProfessor = new JLabel(
                 new ImageIcon("assets/images/paiola sprites.png"),
@@ -82,6 +91,34 @@ public class TelaBatalha extends JPanel {
         painelPersonagens.add(painelJogador);
         painelPersonagens.add(painelProfessor);
         add(painelPersonagens, BorderLayout.CENTER);
+    }
+
+    private void montarIndicadorTurno() {
+        JPanel painelTurno = new JPanel(new GridLayout(2, 1, 0, 2));
+        painelTurno.setBackground(new Color(18, 22, 32, 230));
+        painelTurno.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+
+        labelRodada = new JLabel("RODADA 1", SwingConstants.CENTER);
+        labelRodada.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 22));
+        labelRodada.setForeground(new Color(255, 213, 79));
+
+        labelTurno = new JLabel("Prepare-se", SwingConstants.CENTER);
+        labelTurno.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
+        labelTurno.setForeground(Color.WHITE);
+
+        painelTurno.add(labelRodada);
+        painelTurno.add(labelTurno);
+        add(painelTurno, BorderLayout.NORTH);
+    }
+
+    private JLabel criarNomePersonagem(String nome) {
+        JLabel label = new JLabel(nome, SwingConstants.CENTER);
+        label.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 22));
+        label.setForeground(Color.WHITE);
+        label.setBackground(new Color(18, 22, 32, 220));
+        label.setOpaque(true);
+        label.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+        return label;
     }
 
     private JProgressBar criarBarraVida(Color cor) {
@@ -104,13 +141,13 @@ public class TelaBatalha extends JPanel {
             painelAcoes.add(botoesAtaque[indice]);
         }
 
-        JButton defender = new JButton("Defender");
-        defender.addActionListener(evento -> defender(janela));
-        painelAcoes.add(defender);
+        botaoDefender = new JButton("Defender");
+        botaoDefender.addActionListener(evento -> defender(janela));
+        painelAcoes.add(botaoDefender);
 
-        JButton fugir = new JButton("Fugir");
-        fugir.addActionListener(evento -> fugir(janela));
-        painelAcoes.add(fugir);
+        botaoFugir = new JButton("Fugir");
+        botaoFugir.addActionListener(evento -> fugir(janela));
+        painelAcoes.add(botaoFugir);
 
         add(painelAcoes, BorderLayout.SOUTH);
     }
@@ -125,8 +162,12 @@ public class TelaBatalha extends JPanel {
 
         barraVidaJogador.setMaximum(jogador.getVidaMaxima());
         barraVidaProfessor.setMaximum(professor.getVidaMaxima());
+        rodada = 1;
+        aguardandoJogador = true;
         atualizarBotoes();
         atualizarBarras();
+        atualizarIndicadorTurno("Vez de " + jogador.getNome());
+        habilitarControles(true);
     }
 
     private void atualizarBotoes() {
@@ -156,7 +197,7 @@ public class TelaBatalha extends JPanel {
             BufferedImage retrato = folhaCompleta.getSubimage(
                     posicaoX, 0, larguraRecorte, alturaRecorte);
 
-            int novaAltura = 320;
+            int novaAltura = ALTURA_RETRATO_BATALHA;
             int novaLargura = retrato.getWidth() * novaAltura / retrato.getHeight();
             Image imagemEscalada = retrato.getScaledInstance(
                     novaLargura, novaAltura, Image.SCALE_SMOOTH);
@@ -168,19 +209,20 @@ public class TelaBatalha extends JPanel {
     }
 
     private void realizarTurno(int indiceAtaque, JanelaDoJogo janela) {
-        if (jogadorAtual == null || professorAtual == null) {
+        if (!podeJogadorAgir()) {
             return;
         }
+        aguardandoJogador = false;
+        habilitarControles(false);
 
         Ataque ataque = jogadorAtual.getAtaque(indiceAtaque);
         mostrarResultadoAtaque(jogadorAtual, professorAtual, ataque);
 
         if (!professorAtual.estaVivo()) {
-            jogadorAtual.ganharPontos(1);
             atualizarBarras();
+            atualizarIndicadorTurno("Vitória de " + jogadorAtual.getNome());
             JOptionPane.showMessageDialog(this,
-                    "Você derrotou " + professorAtual.getNome()
-                    + " e ganhou 1 ponto de melhoria!");
+                    "Você derrotou " + professorAtual.getNome() + "!");
             janela.finalizarBatalha(ResultadoBatalha.VITORIA);
             return;
         }
@@ -189,17 +231,27 @@ public class TelaBatalha extends JPanel {
     }
 
     private void defender(JanelaDoJogo janela) {
-        if (jogadorAtual == null || professorAtual == null) {
+        if (!podeJogadorAgir()) {
             return;
         }
+        aguardandoJogador = false;
+        habilitarControles(false);
         jogadorAtual.defender();
+        atualizarIndicadorTurno("Defesa ativa: " + jogadorAtual.getNome());
         JOptionPane.showMessageDialog(this,
                 "Você se defendeu. Sua defesa vale o dobro até o próximo ataque!");
         realizarTurnoProfessor(janela);
     }
 
     private void fugir(JanelaDoJogo janela) {
-        if (jogadorAtual != null && jogadorAtual.fugir()) {
+        if (!podeJogadorAgir()) {
+            return;
+        }
+        aguardandoJogador = false;
+        habilitarControles(false);
+
+        if (jogadorAtual.fugir()) {
+            atualizarIndicadorTurno("Batalha encerrada: fuga");
             janela.finalizarBatalha(ResultadoBatalha.FUGA);
             return;
         }
@@ -208,14 +260,22 @@ public class TelaBatalha extends JPanel {
     }
 
     private void realizarTurnoProfessor(JanelaDoJogo janela) {
+        atualizarIndicadorTurno("Vez de " + professorAtual.getNome());
         Ataque ataque = professorAtual.sortearAtaque();
         mostrarResultadoAtaque(professorAtual, jogadorAtual, ataque);
         atualizarBarras();
 
         if (!jogadorAtual.estaVivo()) {
+            atualizarIndicadorTurno("Derrota de " + jogadorAtual.getNome());
             JOptionPane.showMessageDialog(this, "Você foi reprovado (derrotado)!");
             janela.finalizarBatalha(ResultadoBatalha.DERROTA);
+            return;
         }
+
+        rodada++;
+        aguardandoJogador = true;
+        atualizarIndicadorTurno("Vez de " + jogadorAtual.getNome());
+        habilitarControles(true);
     }
 
     private void mostrarResultadoAtaque(
@@ -228,14 +288,40 @@ public class TelaBatalha extends JPanel {
                     atacante.getNome() + " usou " + ataque.getNome()
                     + " e recuperou " + recuperado + " de vida!");
         } else {
+            boolean defesaAtiva = alvo.estaDefendendo();
+            int bonusDefesa = alvo.getDefesa() - alvo.getDefesaBase();
             int vidaAnterior = alvo.getVida();
             atacante.atacar(ataque, alvo);
             int danoCausado = vidaAnterior - alvo.getVida();
+            String defesa = defesaAtiva
+                    ? " A defesa adicionou " + bonusDefesa
+                            + " pontos de proteção."
+                    : "";
             JOptionPane.showMessageDialog(this,
                     atacante.getNome() + " usou " + ataque.getNome()
-                    + " e causou " + danoCausado + " de dano!");
+                    + " e causou " + danoCausado + " de dano!" + defesa);
         }
         atualizarBarras();
+    }
+
+    private boolean podeJogadorAgir() {
+        return aguardandoJogador
+                && jogadorAtual != null
+                && professorAtual != null;
+    }
+
+    private void atualizarIndicadorTurno(String texto) {
+        labelRodada.setText("RODADA " + rodada);
+        labelTurno.setText(texto);
+        repaint();
+    }
+
+    private void habilitarControles(boolean habilitado) {
+        for (JButton botao : botoesAtaque) {
+            botao.setEnabled(habilitado);
+        }
+        botaoDefender.setEnabled(habilitado);
+        botaoFugir.setEnabled(habilitado);
     }
 
     private void atualizarBarras() {
