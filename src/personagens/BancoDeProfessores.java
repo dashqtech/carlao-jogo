@@ -2,84 +2,88 @@ package personagens;
 
 import java.util.Random;
 
-// Lista dos professores com valores que podem mudar depois
+// Lista dos professores com seus ataques e sprites
 public class BancoDeProfessores {
 
     private static int ultimoBoss = -1;
 
-    // nome, vida, ataque e defesa
     public static Professor[] todos() {
         return new Professor[] {
             new Professor(
-                    "Andrea", 50, 9, 4,
-                    new Ataque("Questão Bônus", 3,
-                            "assets/images/ataques/andrea_questao_bonus.png"),
-                    new Ataque("Revisão Surpresa", 6,
-                            "assets/images/ataques/andrea_revisao.png"),
-                    new Ataque("Trabalho Extra", 4,
-                            "assets/images/ataques/andrea_trabalho.png"),
-                    new Ataque("Correção Rápida", 7,
-                            "assets/images/ataques/andrea_correcao.png")
-            ),
+                    "Andrea", 100, 8, 4,
+                    "docs/refs/personagens/andrea/andrea sprites.png",
+                    new Ataque[] {
+                        new Ataque("Lista de 100 exercícios", 20, ""),
+                        new Ataque("Fingir que passei função", 25, ""),
+                        new Ataque("Cris desliga a net", 20, "", true),
+                        new Ataque("Correção Rápida", 7,
+                                "assets/images/ataques/andrea_correcao.png")
+                    }),
             new Professor(
-                    "Clayton", 40, 8, 3,
-                    new Ataque("Prova Relâmpago", 4,
-                            "assets/images/ataques/clayton_prova.png"),
-                    new Ataque("Lista Infinita", 7,
-                            "assets/images/ataques/clayton_lista.png"),
-                    new Ataque("Exercício Surpresa", 5,
-                            "assets/images/ataques/clayton_exercicio.png"),
-                    new Ataque("Quadro Cheio", 8,
-                            "assets/images/ataques/clayton_quadro.png")
-            ),
+                    "Clayton", 100, 8, 3,
+                    "docs/refs/personagens/clayton/Clayton redimensionado.png",
+                    new Ataque[] {
+                        new Ataque("Ataque de Linux", 18, ""),
+                        new Ataque("Thevenin", 22, ""),
+                        new Ataque("Norton", 25, ""),
+                        new Ataque("Quadro Cheio", 8,
+                                "assets/images/ataques/clayton_quadro.png")
+                    }),
             new Professor(
-                    "Herculão", 60, 10, 5,
-                    new Ataque("Cálculo Pesado", 4,
-                            "assets/images/ataques/herculao_calculo.png"),
-                    new Ataque("Teorema Final", 8,
-                            "assets/images/ataques/herculao_teorema.png"),
-                    new Ataque("Fórmula Extensa", 6,
-                            "assets/images/ataques/herculao_formula.png"),
-                    new Ataque("Demonstração", 9,
-                            "assets/images/ataques/herculao_demonstracao.png")
-            ),
+                    "Herculão", 100, 10, 5,
+                    "docs/refs/personagens/herculão/hercules sprites.png",
+                    new Ataque[] {
+                        new Ataque("Modus tollens", 18, ""),
+                        new Ataque("Modus ponens", 22, ""),
+                        new Ataque("De Morgan", 25, "", true),
+                        new Ataque("Demonstração", 9,
+                                "assets/images/ataques/herculao_demonstracao.png")
+                    }),
             new Professor(
-                    "Paiola", 60, 8, 6,
-                    new Ataque("Chamada Oral", 3,
-                            "assets/images/ataques/paiola_chamada.png"),
-                    new Ataque("Trabalho Acumulado", 7,
-                            "assets/images/ataques/paiola_trabalho.png"),
-                    new Ataque("Seminário", 5,
-                            "assets/images/ataques/paiola_seminario.png"),
-                    new Ataque("Pergunta Direta", 8,
-                            "assets/images/ataques/paiola_pergunta.png")
-            ),
+                    "Paiola", 100, 9, 4,
+                    "docs/refs/personagens/paiola/paiola sprites.png",
+                    new Ataque[] {
+                        new Ataque("Ataque de boina", 16, ""),
+                        new Ataque("Ataque de Objeto", 24, ""),
+                        new Ataque("Herança", 20, "", true),
+                        new Ataque("Pergunta Direta", 8,
+                                "assets/images/ataques/paiola_pergunta.png")
+                    }),
             new Professor(
-                    "Papa", 45, 9, 4,
-                    new Ataque("Prazo Encerrado", 4,
-                            "assets/images/ataques/papa_prazo.png"),
-                    new Ataque("Nota Baixa", 6,
-                            "assets/images/ataques/papa_nota.png"),
-                    new Ataque("Entrega Atrasada", 5,
-                            "assets/images/ataques/papa_entrega.png"),
-                    new Ataque("Segunda Chamada", 8,
-                            "assets/images/ataques/papa_segunda_chamada.png")
-            ),
+                    "Papa", 100, 9, 4,
+                    "docs/refs/personagens/papa/papa sprites.png",
+                    new Ataque[] {
+                        new Ataque("Yes sir", 15, ""),
+                        new Ataque("Cafungada lendária", 25, ""),
+                        new Ataque("Aula cancelada", 20, "", true),
+                        new Ataque("Segunda Chamada", 8,
+                                "assets/images/ataques/papa_segunda_chamada.png")
+                    }),
             new Professor(
-                    "Perea", 35, 7, 2,
-                    new Ataque("Pegadinha", 3,
-                            "assets/images/ataques/perea_pegadinha.png"),
-                    new Ataque("Recuperação", 5,
-                            "assets/images/ataques/perea_recuperacao.png"),
-                    new Ataque("Questão Discursiva", 4,
-                            "assets/images/ataques/perea_discursiva.png"),
-                    new Ataque("Revisão Final", 7,
-                            "assets/images/ataques/perea_revisao.png")
-            )
+                    "Perea", 100, 7, 2,
+                    "docs/refs/personagens/perea/perea sprites.png",
+                    new Ataque[] {
+                        new Ataque("Golpe de karatê", 18, ""),
+                        new Ataque("Esqueceu o nome no trabalho", 26, ""),
+                        new Ataque("Xingar a Unesp", 20, "", true),
+                        new Ataque("Revisão Final", 7,
+                                "assets/images/ataques/perea_revisao.png")
+                    })
         };
     }
 
-    // Escolhe um professor diferente do último para ser o boss
+    public static Professor buscarPorNome(String nome) {
+        if (nome == null) {
+            return null;
+        }
+        for (Professor professor : todos()) {
+            if (professor.getNome().equalsIgnoreCase(nome.trim())) {
+                return professor;
+            }
+        }
+        return null;
+    }
+
     public static Boss sortearBoss() {
         Professor[] professores = todos();
         Random sorteio = new Random();
@@ -91,17 +95,14 @@ public class BancoDeProfessores {
 
         ultimoBoss = indice;
         Professor escolhido = professores[indice];
-        Ataque[] ataques = escolhido.getAtaques();
 
         return new Boss(
                 escolhido.getNome(),
                 escolhido.getVidaMaxima() + 30,
                 escolhido.getAtaque() + 5,
                 escolhido.getDefesa(),
-                ataques[0],
-                ataques[1],
-                ataques[2],
-                ataques[3]
+                escolhido.getCaminhoImagem(),
+                escolhido.getAtaques()
         );
     }
 }

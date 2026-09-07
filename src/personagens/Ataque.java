@@ -7,12 +7,18 @@ public class Ataque {
     private int dano;
     private int nivel;
     private String caminhoImagem;
+    private boolean cura;
 
     public Ataque(String nome, int dano, String caminhoImagem) {
+        this(nome, dano, caminhoImagem, false);
+    }
+
+    public Ataque(String nome, int dano, String caminhoImagem, boolean cura) {
         this.nome = nome;
         this.dano = dano;
         this.nivel = 1;
         this.caminhoImagem = caminhoImagem;
+        this.cura = cura;
     }
 
     public String getNome() {
@@ -29,6 +35,10 @@ public class Ataque {
 
     public String getCaminhoImagem() {
         return caminhoImagem;
+    }
+
+    public boolean isCura() {
+        return cura;
     }
 
     public boolean melhorar() {

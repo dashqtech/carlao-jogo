@@ -13,8 +13,8 @@ public class Jogador extends Personagem {
             new Ataque("Mochilada", 7, "assets/images/ataques/mochilada.png"),
             new Ataque("Caderno Voador", 5,
                     "assets/images/ataques/caderno_voador.png"),
-            new Ataque("Café Turbinado", 8,
-                    "assets/images/ataques/cafe_turbinado.png")
+            new Ataque("Café Turbinado", 25,
+                    "assets/images/ataques/cafe_turbinado.png", true)
         };
         this.pontos = 0;
     }

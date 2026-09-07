@@ -89,6 +89,13 @@ public abstract class Personagem {
         defendendo = false;
     }
 
+    public void recuperarVida(int quantidade) {
+        vida = vida + quantidade;
+        if (vida > vidaMaxima) {
+            vida = vidaMaxima;
+        }
+    }
+
     // Recupera toda a vida
     public void restaurarVida() {
         vida = vidaMaxima;
