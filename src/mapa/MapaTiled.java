@@ -30,11 +30,12 @@ import org.w3c.dom.NodeList;
 import personagens.Jogador;
 
 public class MapaTiled {
-    private static final int ALTURA_PROFESSOR_MAPA = 92;
+    private static final int ALTURA_PROFESSOR_MAPA = 118;
 
     private final List<TilesetInfo> tilesets =new ArrayList<>();
     private final List<Shape> colisoes =new ArrayList<>();
     private final List<TriggerProfessor> professores =new ArrayList<>();
+    private final List<ProfessorVisual> professoresVisuais = new ArrayList<>();
     private BufferedImage imagemMapa;
     private int colunas;
     private int linhas;
@@ -120,6 +121,7 @@ public class MapaTiled {
                 throw new IllegalStateException("Tileset sem imagem: "+ ts.getAttribute("name"));
             }
             String source=imagem.getAttribute("source");
+            info.nomeProfessor = nomeProfessorPorSource(source);
             Path caminhoImagem =caminhoTmx.getParent().resolve(source).normalize();
 
             if (!caminhoImagem.toFile().exists()) {
@@ -166,6 +168,25 @@ public class MapaTiled {
         }
 
         return Paths.get(caminho).toAbsolutePath().normalize();
+    }
+
+    private String nomeProfessorPorSource(String source) {
+        switch (source) {
+            case "Adobe Express - file (1).png":
+                return "Clayton";
+            case "Adobe Express - file (2).png":
+                return "Herculão";
+            case "Adobe Express - file (3).png":
+                return "Papa";
+            case "Adobe Express - file (4).png":
+                return "Perea";
+            case "Adobe Express - file (5).png":
+                return "Paiola";
+            case "Adobe Express - file (6).png":
+                return "Andrea";
+            default:
+                return null;
+        }
     }
 
     private BufferedImage recortarSpriteFrontal(BufferedImage folha) {
@@ -284,6 +305,13 @@ public class MapaTiled {
             int largura = (int) Math.round(larguraOriginal * escala);
             int xDesenho = x + (tileWidth - largura) / 2;
             int yDesenho = y + tileHeight - ALTURA_PROFESSOR_MAPA;
+            if (ts.nomeProfessor != null) {
+                professoresVisuais.add(new ProfessorVisual(
+                        ts.nomeProfessor,
+                        xDesenho,
+                        yDesenho,
+                        largura));
+            }
             g2.drawImage(
                     ts.image,
                     xDesenho,
@@ -452,31 +480,29 @@ public class MapaTiled {
                 RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
 
-        for (TriggerProfessor professor : professores) {
-            Rectangle2D limite = professor.getArea().getBounds2D();
-            boolean vencido = jogador.venceuProfessor(professor.getNome());
-            String texto = vencido ? "VENCIDO" : "PENDENTE";
+        for (ProfessorVisual professor : professoresVisuais) {
+            if (!jogador.venceuProfessor(professor.nome)) {
+                continue;
+            }
+
+            String texto = "VENCIDO";
             FontMetrics metricas = g2.getFontMetrics();
             int largura = metricas.stringWidth(texto) + 30;
             int altura = 24;
-            int x = (int) Math.round(limite.getCenterX() - largura / 2.0);
-            int y = (int) Math.round(limite.getMinY() - altura - 8);
+            int x = professor.x + (professor.largura - largura) / 2;
+            int y = professor.y - altura - 8;
 
-            Color cor = vencido
-                    ? new Color(27, 155, 91)
-                    : new Color(196, 126, 31);
+            Color cor = new Color(27, 155, 91);
             g2.setColor(new Color(0, 0, 0, 130));
             g2.fillRoundRect(x + 2, y + 3, largura, altura, 12, 12);
             g2.setColor(new Color(
                     cor.getRed(), cor.getGreen(), cor.getBlue(), 235));
             g2.fillRoundRect(x, y, largura, altura, 12, 12);
             g2.setColor(Color.WHITE);
-            if (vencido) {
-                g2.setStroke(new BasicStroke(
-                        2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                g2.drawLine(x + 8, y + 12, x + 12, y + 16);
-                g2.drawLine(x + 12, y + 16, x + 19, y + 8);
-            }
+            g2.setStroke(new BasicStroke(
+                    2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.drawLine(x + 8, y + 12, x + 12, y + 16);
+            g2.drawLine(x + 12, y + 16, x + 19, y + 8);
             g2.drawString(
                     texto,
                     x + 23,
@@ -598,6 +624,21 @@ public class MapaTiled {
         int columns;
         int spacing;
         int margin;
+        String nomeProfessor;
         BufferedImage image;
+    }
+
+    private static class ProfessorVisual {
+        String nome;
+        int x;
+        int y;
+        int largura;
+
+        ProfessorVisual(String nome, int x, int y, int largura) {
+            this.nome = nome;
+            this.x = x;
+            this.y = y;
+            this.largura = largura;
+        }
     }
 }

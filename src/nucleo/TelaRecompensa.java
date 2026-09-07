@@ -4,9 +4,17 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
+import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -16,47 +24,51 @@ import personagens.Ataque;
 import personagens.Jogador;
 import personagens.Professor;
 
-// Escolha obrigatória de um golpe após a primeira vitória contra um professor.
-public class TelaRecompensa extends Tema.PainelGradiente {
+// Escolha de um golpe após a primeira vitória contra um professor.
+public class TelaRecompensa extends JPanel {
+
+    private static final String CAMINHO_FUNDO =
+            "assets/images/tela_inicial_portaria.png";
+    private static final Color FUNDO_PAINEL = new Color(24, 14, 22, 230);
+    private static final Color BORDA = new Color(247, 185, 65);
+    private static final Color TEXTO = new Color(255, 238, 190);
 
     private final JanelaDoJogo janela;
+    private final BufferedImage imagemFundo;
     private final JLabel titulo;
     private final JLabel instrucao;
     private final JPanel painelAtaques;
-    private final Tema.Botao confirmar;
-
     private Jogador jogador;
     private Professor professor;
     private int ataqueSelecionado;
 
     public TelaRecompensa(JanelaDoJogo janela) {
-        super(new Color(48, 35, 90), new Color(12, 25, 38));
         this.janela = janela;
+        imagemFundo = carregarImagemFundo();
         ataqueSelecionado = -1;
-        setLayout(new BorderLayout(24, 24));
-        setBorder(BorderFactory.createEmptyBorder(34, 54, 38, 54));
+        setLayout(new BorderLayout(20, 20));
+        setBorder(BorderFactory.createEmptyBorder(30, 52, 36, 52));
+        setOpaque(true);
 
-        JPanel cabecalho = new JPanel(new GridLayout(2, 1, 0, 6));
-        cabecalho.setOpaque(false);
-        titulo = criarLabel("NOVO GOLPE", 34, Font.BOLD, Tema.TEXTO);
-        instrucao = criarLabel("Escolha um ataque", 16, Font.PLAIN,
-                Tema.TEXTO_SECUNDARIO);
+        JPanel cabecalho = criarPainel();
+        cabecalho.setLayout(new GridLayout(2, 1, 0, 5));
+        titulo = criarLabel("NOVO GOLPE", 30, Font.BOLD, TEXTO);
+        instrucao = criarLabel("ESCOLHA UM ATAQUE", 15, Font.BOLD, BORDA);
         cabecalho.add(titulo);
         cabecalho.add(instrucao);
         add(cabecalho, BorderLayout.NORTH);
 
-        Tema.Cartao cartao = new Tema.Cartao();
-        cartao.setLayout(new BorderLayout(16, 16));
-        cartao.setBorder(BorderFactory.createEmptyBorder(28, 32, 28, 32));
-        painelAtaques = new JPanel(new GridLayout(2, 2, 14, 14));
+        JPanel centro = criarPainel();
+        centro.setLayout(new BorderLayout(14, 14));
+        painelAtaques = new JPanel(new GridLayout(2, 2, 12, 12));
         painelAtaques.setOpaque(false);
-        cartao.add(painelAtaques, BorderLayout.CENTER);
+        centro.add(painelAtaques, BorderLayout.CENTER);
 
-        confirmar = new Tema.Botao("APRENDER GOLPE", new Color(37, 174, 117));
+        JButton confirmar = criarBotao("APRENDER GOLPE");
         confirmar.setPreferredSize(new Dimension(260, 54));
         confirmar.addActionListener(evento -> confirmarEscolha());
-        cartao.add(confirmar, BorderLayout.SOUTH);
-        add(cartao, BorderLayout.CENTER);
+        centro.add(confirmar, BorderLayout.SOUTH);
+        add(centro, BorderLayout.CENTER);
     }
 
     public void preparar(Jogador jogador, Professor professor) {
@@ -65,7 +77,7 @@ public class TelaRecompensa extends Tema.PainelGradiente {
         ataqueSelecionado = -1;
         titulo.setText("VITÓRIA CONTRA " + professor.getNome().toUpperCase());
         instrucao.setText(
-                "Escolha exatamente um golpe. Ele será aprendido no nível 1.");
+                "ESCOLHA EXATAMENTE UM GOLPE - ELE COMEÇA NO NÍVEL 1");
         montarAtaques();
     }
 
@@ -76,24 +88,25 @@ public class TelaRecompensa extends Tema.PainelGradiente {
 
         for (int indice = 0; indice < ataques.length; indice++) {
             Ataque ataque = ataques[indice];
-            String tipo = ataque.isCura() ? "Cura" : "Dano";
+            String tipo = ataque.isCura() ? "CURA" : "DANO";
             JRadioButton opcao = new JRadioButton(
                     "<html><b>" + ataque.getNome() + "</b><br>"
                     + tipo + ": " + ataque.getDano() + "</html>");
-            opcao.setFont(Tema.fonte(Font.PLAIN, 16));
-            opcao.setForeground(Tema.TEXTO);
-            opcao.setBackground(new Color(30, 35, 58));
+            opcao.setFont(new Font("Monospaced", Font.BOLD, 15));
+            opcao.setForeground(TEXTO);
+            opcao.setBackground(new Color(47, 24, 30));
             opcao.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(new Color(255, 255, 255, 35)),
+                    BorderFactory.createLineBorder(BORDA, 2),
                     BorderFactory.createEmptyBorder(18, 20, 18, 20)));
             opcao.setFocusPainted(false);
+            opcao.setOpaque(true);
 
             final int selecionado = indice;
             opcao.addActionListener(evento -> ataqueSelecionado = selecionado);
             if (jogador.possuiAtaque(ataque.getNome())) {
                 opcao.setEnabled(false);
                 opcao.setText(opcao.getText().replace(
-                        "</html>", "<br><i>Já aprendido</i></html>"));
+                        "</html>", "<br>JÁ APRENDIDO</html>"));
             }
             grupo.add(opcao);
             painelAtaques.add(opcao);
@@ -145,10 +158,65 @@ public class TelaRecompensa extends Tema.PainelGradiente {
         }
     }
 
+    private JPanel criarPainel() {
+        JPanel painel = new JPanel();
+        painel.setBackground(FUNDO_PAINEL);
+        painel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDA, 3),
+                BorderFactory.createEmptyBorder(14, 18, 14, 18)));
+        return painel;
+    }
+
+    private JButton criarBotao(String texto) {
+        JButton botao = new JButton(texto);
+        botao.setFont(new Font("Monospaced", Font.BOLD, 16));
+        botao.setForeground(TEXTO);
+        botao.setBackground(new Color(143, 48, 42));
+        botao.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDA, 3),
+                BorderFactory.createEmptyBorder(10, 16, 10, 16)));
+        botao.setFocusPainted(false);
+        botao.setOpaque(true);
+        return botao;
+    }
+
     private JLabel criarLabel(String texto, int tamanho, int estilo, Color cor) {
         JLabel label = new JLabel(texto, SwingConstants.CENTER);
-        label.setFont(Tema.fonte(estilo, tamanho));
+        label.setFont(new Font("Monospaced", estilo, tamanho));
         label.setForeground(cor);
         return label;
+    }
+
+    private BufferedImage carregarImagemFundo() {
+        try {
+            return ImageIO.read(new File(CAMINHO_FUNDO));
+        } catch (IOException excecao) {
+            return null;
+        }
+    }
+
+    @Override
+    protected void paintComponent(Graphics grafico) {
+        super.paintComponent(grafico);
+        Graphics2D g2 = (Graphics2D) grafico.create();
+        if (imagemFundo != null) {
+            double escala = Math.max(
+                    getWidth() / (double) imagemFundo.getWidth(),
+                    getHeight() / (double) imagemFundo.getHeight());
+            int largura = (int) Math.ceil(imagemFundo.getWidth() * escala);
+            int altura = (int) Math.ceil(imagemFundo.getHeight() * escala);
+            int x = (getWidth() - largura) / 2;
+            int y = (getHeight() - altura) / 2;
+            g2.setRenderingHint(
+                    RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            g2.drawImage(imagemFundo, x, y, largura, altura, null);
+        } else {
+            g2.setColor(new Color(18, 25, 38));
+            g2.fillRect(0, 0, getWidth(), getHeight());
+        }
+        g2.setColor(new Color(5, 8, 16, 145));
+        g2.fillRect(0, 0, getWidth(), getHeight());
+        g2.dispose();
     }
 }

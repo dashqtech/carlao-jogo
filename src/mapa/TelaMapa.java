@@ -46,6 +46,7 @@ public class TelaMapa extends JPanel implements ActionListener{
         this.janela=janela;
         setLayout(new BorderLayout());
         setFocusable(true);
+        setFocusTraversalKeysEnabled(false);
         mapaTiled= new MapaTiled("assets/images/mapa/mapa.tmx");
         if(mapaTiled.temSpawn()){
             jogadorX = mapaTiled.getSpawnX()- LARGURA_SPRITE / 2;
@@ -80,10 +81,14 @@ public class TelaMapa extends JPanel implements ActionListener{
                 BorderFactory.createEmptyBorder(9, 14, 9, 14));
 
         JButton habilidades = new JButton("HABILIDADES [TAB]");
-        habilidades.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
-        habilidades.setForeground(Color.WHITE);
-        habilidades.setBackground(new Color(72, 58, 148));
+        habilidades.setFont(new Font("Monospaced", Font.BOLD, 14));
+        habilidades.setForeground(new Color(255, 238, 190));
+        habilidades.setBackground(new Color(143, 48, 42));
+        habilidades.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(247, 185, 65), 2),
+                BorderFactory.createEmptyBorder(7, 12, 7, 12)));
         habilidades.setFocusPainted(false);
+        habilidades.setFocusable(false);
         habilidades.addActionListener(evento -> abrirHabilidades());
 
         painelHud.add(labelProgresso, BorderLayout.WEST);
@@ -100,7 +105,7 @@ public class TelaMapa extends JPanel implements ActionListener{
         baixo = false;
         direita = false;
         esquerda = false;
-        requestFocusInWindow();
+        SwingUtilities.invokeLater(() -> requestFocusInWindow());
         repaint();
     }
 
@@ -118,7 +123,9 @@ public class TelaMapa extends JPanel implements ActionListener{
         input.put(KeyStroke.getKeyStroke("released A"), "esquerdaSolto");
         input.put(KeyStroke.getKeyStroke(KeyEvent.VK_E,0, false),"interagir");
         input.put(KeyStroke.getKeyStroke("pressed H"), "hitboxes" );
-        input.put(KeyStroke.getKeyStroke("pressed TAB"), "habilidades");
+        input.put(
+                KeyStroke.getKeyStroke(KeyEvent.VK_TAB, 0, false),
+                "habilidades");
         // fazendo as teclas de movi funcionarem
 
         action.put("cimaPressionado", new AbstractAction() {

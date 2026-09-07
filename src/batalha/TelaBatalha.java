@@ -24,7 +24,7 @@ import personagens.Personagem;
 import personagens.Professor;
 
 public class TelaBatalha extends JPanel {
-    private static final int ALTURA_RETRATO_BATALHA = 320;
+    private static final int ALTURA_RETRATO_BATALHA = 400;
 
     private JLabel labelNomeJogador;
     private JLabel labelNomeProfessor;
@@ -191,11 +191,16 @@ public class TelaBatalha extends JPanel {
     private ImageIcon recortarRetrato(String caminhoImagem) {
         try {
             BufferedImage folhaCompleta = ImageIO.read(new File(caminhoImagem));
-            int larguraRecorte = folhaCompleta.getWidth() / 4;
-            int alturaRecorte = folhaCompleta.getHeight();
-            int posicaoX = folhaCompleta.getWidth() - larguraRecorte;
-            BufferedImage retrato = folhaCompleta.getSubimage(
-                    posicaoX, 0, larguraRecorte, alturaRecorte);
+            BufferedImage retrato;
+            if (folhaCompleta.getWidth() > folhaCompleta.getHeight()) {
+                int larguraRecorte = folhaCompleta.getWidth() / 4;
+                int posicaoX = folhaCompleta.getWidth() - larguraRecorte;
+                retrato = folhaCompleta.getSubimage(
+                        posicaoX, 0, larguraRecorte, folhaCompleta.getHeight());
+            } else {
+                retrato = folhaCompleta;
+            }
+            retrato = removerEspacoTransparente(retrato);
 
             int novaAltura = ALTURA_RETRATO_BATALHA;
             int novaLargura = retrato.getWidth() * novaAltura / retrato.getHeight();
@@ -206,6 +211,40 @@ public class TelaBatalha extends JPanel {
             System.out.println("Erro ao carregar o retrato: " + caminhoImagem);
             return new ImageIcon(caminhoImagem);
         }
+    }
+
+    private BufferedImage removerEspacoTransparente(BufferedImage imagem) {
+        int menorX = imagem.getWidth();
+        int menorY = imagem.getHeight();
+        int maiorX = -1;
+        int maiorY = -1;
+
+        for (int y = 0; y < imagem.getHeight(); y++) {
+            for (int x = 0; x < imagem.getWidth(); x++) {
+                int alpha = imagem.getRGB(x, y) >>> 24;
+                if (alpha > 10) {
+                    menorX = Math.min(menorX, x);
+                    menorY = Math.min(menorY, y);
+                    maiorX = Math.max(maiorX, x);
+                    maiorY = Math.max(maiorY, y);
+                }
+            }
+        }
+
+        if (maiorX < menorX || maiorY < menorY) {
+            return imagem;
+        }
+
+        int margem = 4;
+        menorX = Math.max(0, menorX - margem);
+        menorY = Math.max(0, menorY - margem);
+        maiorX = Math.min(imagem.getWidth() - 1, maiorX + margem);
+        maiorY = Math.min(imagem.getHeight() - 1, maiorY + margem);
+        return imagem.getSubimage(
+                menorX,
+                menorY,
+                maiorX - menorX + 1,
+                maiorY - menorY + 1);
     }
 
     private void realizarTurno(int indiceAtaque, JanelaDoJogo janela) {

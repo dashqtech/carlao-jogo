@@ -4,10 +4,18 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridLayout;
-import java.util.List;
+import java.awt.Image;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
+import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
@@ -18,10 +26,18 @@ import javax.swing.SwingConstants;
 import personagens.Ataque;
 import personagens.Jogador;
 
-// Tela para consultar, evoluir e equipar os golpes aprendidos.
-public class TelaHabilidades extends Tema.PainelGradiente {
+// Tela Swing para consultar, evoluir e equipar os golpes aprendidos.
+public class TelaHabilidades extends JPanel {
+
+    private static final String CAMINHO_FUNDO =
+            "assets/images/tela_inicial_portaria.png";
+    private static final Color FUNDO_PAINEL = new Color(24, 14, 22, 225);
+    private static final Color BORDA = new Color(247, 185, 65);
+    private static final Color TEXTO = new Color(255, 238, 190);
+    private static final Color BOTAO = new Color(143, 48, 42);
 
     private final JanelaDoJogo janela;
+    private final BufferedImage imagemFundo;
     private final JLabel labelPontos;
     private final JLabel labelDetalhes;
     private final DefaultListModel<String> modeloEquipados;
@@ -31,19 +47,20 @@ public class TelaHabilidades extends Tema.PainelGradiente {
     private Jogador jogador;
 
     public TelaHabilidades(JanelaDoJogo janela) {
-        super(new Color(24, 39, 78), new Color(12, 23, 38));
         this.janela = janela;
-        setLayout(new BorderLayout(22, 22));
-        setBorder(BorderFactory.createEmptyBorder(30, 44, 34, 44));
+        imagemFundo = carregarImagemFundo();
+        setLayout(new BorderLayout(18, 18));
+        setBorder(BorderFactory.createEmptyBorder(28, 42, 32, 42));
+        setOpaque(true);
 
-        JPanel cabecalho = new JPanel(new BorderLayout());
-        cabecalho.setOpaque(false);
-        JLabel titulo = criarLabel("HABILIDADES DO CARLÃO", 32, Font.BOLD,
-                Tema.TEXTO);
-        labelPontos = criarLabel("Pontos de melhoria: 0", 17, Font.BOLD,
-                new Color(255, 213, 79));
-        cabecalho.add(titulo, BorderLayout.CENTER);
-        cabecalho.add(labelPontos, BorderLayout.SOUTH);
+        JPanel cabecalho = criarPainel();
+        cabecalho.setLayout(new GridLayout(2, 1, 0, 4));
+        JLabel titulo = criarLabel(
+                "HABILIDADES DO CARLÃO", 30, Font.BOLD, TEXTO);
+        labelPontos = criarLabel(
+                "PONTOS DE MELHORIA: 0", 16, Font.BOLD, BORDA);
+        cabecalho.add(titulo);
+        cabecalho.add(labelPontos);
         add(cabecalho, BorderLayout.NORTH);
 
         modeloEquipados = new DefaultListModel<>();
@@ -54,26 +71,23 @@ public class TelaHabilidades extends Tema.PainelGradiente {
         JPanel listas = new JPanel(new GridLayout(1, 2, 18, 0));
         listas.setOpaque(false);
         listas.add(criarPainelLista("GOLPES EQUIPADOS", listaEquipados));
-        listas.add(criarPainelLista("TODOS OS GOLPES", listaAprendidos));
+        listas.add(criarPainelLista("GOLPES APRENDIDOS", listaAprendidos));
         add(listas, BorderLayout.CENTER);
 
-        JPanel rodape = new JPanel(new BorderLayout(14, 14));
-        rodape.setOpaque(false);
-        labelDetalhes = criarLabel("Selecione um golpe para ver os detalhes.",
-                15, Font.PLAIN, Tema.TEXTO_SECUNDARIO);
-        labelDetalhes.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
+        JPanel rodape = criarPainel();
+        rodape.setLayout(new BorderLayout(12, 12));
+        labelDetalhes = criarLabel(
+                "SELECIONE UM GOLPE PARA VER OS DETALHES",
+                14, Font.BOLD, TEXTO);
         rodape.add(labelDetalhes, BorderLayout.NORTH);
 
         JPanel botoes = new JPanel(new GridLayout(1, 3, 12, 0));
         botoes.setOpaque(false);
-        Tema.Botao equipar = new Tema.Botao(
-                "EQUIPAR / TROCAR", new Color(62, 126, 214));
+        JButton equipar = criarBotao("EQUIPAR / TROCAR");
         equipar.addActionListener(evento -> equiparSelecionado());
-        Tema.Botao melhorar = new Tema.Botao(
-                "MELHORAR", new Color(132, 91, 201));
+        JButton melhorar = criarBotao("MELHORAR");
         melhorar.addActionListener(evento -> melhorarSelecionado());
-        Tema.Botao voltar = new Tema.Botao(
-                "VOLTAR AO MAPA", new Color(55, 61, 82));
+        JButton voltar = criarBotao("VOLTAR AO MAPA");
         voltar.addActionListener(evento -> janela.fecharHabilidades());
         botoes.add(equipar);
         botoes.add(melhorar);
@@ -81,7 +95,11 @@ public class TelaHabilidades extends Tema.PainelGradiente {
         rodape.add(botoes, BorderLayout.SOUTH);
         add(rodape, BorderLayout.SOUTH);
 
-        listaAprendidos.addListSelectionListener(evento -> atualizarDetalhes());
+        listaAprendidos.addListSelectionListener(evento -> {
+            if (!evento.getValueIsAdjusting()) {
+                atualizarDetalhesAprendido();
+            }
+        });
         listaEquipados.addListSelectionListener(evento -> {
             if (!evento.getValueIsAdjusting()) {
                 atualizarDetalhesEquipado();
@@ -110,7 +128,7 @@ public class TelaHabilidades extends Tema.PainelGradiente {
         for (Ataque ataque : jogador.getAtaquesAprendidos()) {
             modeloAprendidos.addElement(resumo(ataque));
         }
-        labelPontos.setText("Pontos de melhoria: " + jogador.getPontos());
+        labelPontos.setText("PONTOS DE MELHORIA: " + jogador.getPontos());
     }
 
     private void equiparSelecionado() {
@@ -152,13 +170,12 @@ public class TelaHabilidades extends Tema.PainelGradiente {
         listaAprendidos.setSelectedIndex(indice);
     }
 
-    private void atualizarDetalhes() {
+    private void atualizarDetalhesAprendido() {
         if (jogador == null || listaAprendidos.getSelectedIndex() < 0) {
             return;
         }
-        Ataque ataque = jogador.getAtaquesAprendidos().get(
-                listaAprendidos.getSelectedIndex());
-        mostrarDetalhes(ataque);
+        mostrarDetalhes(jogador.getAtaquesAprendidos().get(
+                listaAprendidos.getSelectedIndex()));
     }
 
     private void atualizarDetalhesEquipado() {
@@ -169,46 +186,101 @@ public class TelaHabilidades extends Tema.PainelGradiente {
     }
 
     private void mostrarDetalhes(Ataque ataque) {
-        String tipo = ataque.isCura() ? "cura" : "dano";
-        labelDetalhes.setText(ataque.getNome() + " — " + ataque.getDano()
-                + " de " + tipo + " — nível " + ataque.getNivel() + "/4");
+        String tipo = ataque.isCura() ? "CURA" : "DANO";
+        labelDetalhes.setText(ataque.getNome().toUpperCase()
+                + "  |  " + tipo + ": " + ataque.getDano()
+                + "  |  NÍVEL " + ataque.getNivel() + "/4");
     }
 
     private String resumo(Ataque ataque) {
-        String tipo = ataque.isCura() ? "cura" : "dano";
-        return ataque.getNome() + " | " + ataque.getDano() + " " + tipo
-                + " | Nv. " + ataque.getNivel();
+        String tipo = ataque.isCura() ? "CURA" : "DANO";
+        return ataque.getNome() + " | " + tipo + " " + ataque.getDano()
+                + " | NV. " + ataque.getNivel();
+    }
+
+    private JPanel criarPainel() {
+        JPanel painel = new JPanel();
+        painel.setBackground(FUNDO_PAINEL);
+        painel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDA, 3),
+                BorderFactory.createEmptyBorder(14, 18, 14, 18)));
+        return painel;
+    }
+
+    private JPanel criarPainelLista(String titulo, JList<String> lista) {
+        JPanel painel = criarPainel();
+        painel.setLayout(new BorderLayout(8, 8));
+        painel.add(criarLabel(titulo, 16, Font.BOLD, BORDA), BorderLayout.NORTH);
+        JScrollPane rolagem = new JScrollPane(lista);
+        rolagem.setBorder(BorderFactory.createLineBorder(new Color(62, 38, 43), 2));
+        rolagem.getViewport().setBackground(new Color(35, 22, 28));
+        rolagem.setPreferredSize(new Dimension(410, 330));
+        painel.add(rolagem, BorderLayout.CENTER);
+        return painel;
     }
 
     private JList<String> criarLista(DefaultListModel<String> modelo) {
         JList<String> lista = new JList<>(modelo);
         lista.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        lista.setFont(Tema.fonte(Font.PLAIN, 16));
-        lista.setForeground(Tema.TEXTO);
-        lista.setBackground(new Color(25, 30, 50));
-        lista.setSelectionBackground(Tema.DESTAQUE);
+        lista.setFont(new Font("Monospaced", Font.BOLD, 15));
+        lista.setForeground(TEXTO);
+        lista.setBackground(new Color(35, 22, 28));
+        lista.setSelectionBackground(new Color(233, 118, 55));
         lista.setSelectionForeground(Color.WHITE);
         lista.setFixedCellHeight(42);
         return lista;
     }
 
-    private JPanel criarPainelLista(String titulo, JList<String> lista) {
-        Tema.Cartao painel = new Tema.Cartao();
-        painel.setLayout(new BorderLayout(8, 8));
-        painel.setBorder(BorderFactory.createEmptyBorder(22, 22, 22, 22));
-        JLabel label = criarLabel(titulo, 16, Font.BOLD, Tema.TEXTO);
-        painel.add(label, BorderLayout.NORTH);
-        JScrollPane rolagem = new JScrollPane(lista);
-        rolagem.setBorder(BorderFactory.createEmptyBorder());
-        rolagem.setPreferredSize(new Dimension(410, 360));
-        painel.add(rolagem, BorderLayout.CENTER);
-        return painel;
+    private JButton criarBotao(String texto) {
+        JButton botao = new JButton(texto);
+        botao.setFont(new Font("Monospaced", Font.BOLD, 15));
+        botao.setForeground(TEXTO);
+        botao.setBackground(BOTAO);
+        botao.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDA, 3),
+                BorderFactory.createEmptyBorder(10, 16, 10, 16)));
+        botao.setFocusPainted(false);
+        botao.setOpaque(true);
+        return botao;
     }
 
     private JLabel criarLabel(String texto, int tamanho, int estilo, Color cor) {
         JLabel label = new JLabel(texto, SwingConstants.CENTER);
-        label.setFont(Tema.fonte(estilo, tamanho));
+        label.setFont(new Font("Monospaced", estilo, tamanho));
         label.setForeground(cor);
         return label;
+    }
+
+    private BufferedImage carregarImagemFundo() {
+        try {
+            return ImageIO.read(new File(CAMINHO_FUNDO));
+        } catch (IOException excecao) {
+            return null;
+        }
+    }
+
+    @Override
+    protected void paintComponent(Graphics grafico) {
+        super.paintComponent(grafico);
+        Graphics2D g2 = (Graphics2D) grafico.create();
+        if (imagemFundo != null) {
+            double escala = Math.max(
+                    getWidth() / (double) imagemFundo.getWidth(),
+                    getHeight() / (double) imagemFundo.getHeight());
+            int largura = (int) Math.ceil(imagemFundo.getWidth() * escala);
+            int altura = (int) Math.ceil(imagemFundo.getHeight() * escala);
+            int x = (getWidth() - largura) / 2;
+            int y = (getHeight() - altura) / 2;
+            g2.setRenderingHint(
+                    RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            g2.drawImage(imagemFundo, x, y, largura, altura, null);
+        } else {
+            g2.setColor(new Color(18, 25, 38));
+            g2.fillRect(0, 0, getWidth(), getHeight());
+        }
+        g2.setColor(new Color(5, 8, 16, 145));
+        g2.fillRect(0, 0, getWidth(), getHeight());
+        g2.dispose();
     }
 }
