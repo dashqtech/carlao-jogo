@@ -57,6 +57,34 @@ public class Professor extends Personagem {
         return ataques[sorteio.nextInt(ataques.length)];
     }
 
+    public Ataque sortearAtaque(boolean permitirCura) {
+        if (permitirCura) {
+            return sortearAtaque();
+        }
+
+        int quantidadeSemCura = 0;
+        for (Ataque ataque : ataques) {
+            if (!ataque.isCura()) {
+                quantidadeSemCura++;
+            }
+        }
+
+        if (quantidadeSemCura == 0) {
+            return sortearAtaque();
+        }
+
+        int escolhido = new Random().nextInt(quantidadeSemCura);
+        for (Ataque ataque : ataques) {
+            if (!ataque.isCura()) {
+                if (escolhido == 0) {
+                    return ataque;
+                }
+                escolhido--;
+            }
+        }
+        return ataques[0];
+    }
+
     @Override
     public boolean fugir() {
         return false;

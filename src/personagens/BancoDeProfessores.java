@@ -10,63 +10,63 @@ public class BancoDeProfessores {
     public static Professor[] todos() {
         return new Professor[] {
             new Professor(
-                    "Andrea", 100, 8, 4,
+                    "Andrea", 95, 10, 3,
                     "docs/refs/personagens/andrea/andrea sprites.png",
                     new Ataque[] {
-                        new Ataque("Lista de 100 exercícios", 20, ""),
-                        new Ataque("Fingir que passei função", 25, ""),
-                        new Ataque("Cris desliga a net", 20, "", true),
-                        new Ataque("Correção Rápida", 7,
+                        new Ataque("Lista de 100 exercícios", 8, ""),
+                        new Ataque("Fingir que passei função", 10, ""),
+                        new Ataque("Cris desliga a net", 16, "", true),
+                        new Ataque("Correção Rápida", 9,
                                 "assets/images/ataques/andrea_correcao.png")
                     }),
             new Professor(
-                    "Clayton", 100, 8, 3,
+                    "Clayton", 105, 11, 4,
                     "docs/refs/personagens/clayton/Clayton redimensionado.png",
                     new Ataque[] {
-                        new Ataque("Ataque de Linux", 18, ""),
-                        new Ataque("Thevenin", 22, ""),
-                        new Ataque("Norton", 25, ""),
-                        new Ataque("Quadro Cheio", 8,
+                        new Ataque("Faltar Aula", 8, ""),
+                        new Ataque("Thevenin", 10, ""),
+                        new Ataque("Norton", 12, ""),
+                        new Ataque("Quadro Cheio", 9,
                                 "assets/images/ataques/clayton_quadro.png")
                     }),
             new Professor(
-                    "Herculão", 100, 10, 5,
+                    "Herculão", 110, 11, 4,
                     "docs/refs/personagens/herculão/hercules sprites.png",
                     new Ataque[] {
-                        new Ataque("Modus tollens", 18, ""),
-                        new Ataque("Modus ponens", 22, ""),
-                        new Ataque("De Morgan", 25, "", true),
-                        new Ataque("Demonstração", 9,
+                        new Ataque("Modus tollens", 8, ""),
+                        new Ataque("Modus ponens", 10, ""),
+                        new Ataque("De Morgan", 16, "", true),
+                        new Ataque("Demonstração", 11,
                                 "assets/images/ataques/herculao_demonstracao.png")
                     }),
             new Professor(
-                    "Paiola", 100, 9, 4,
+                    "Paiola", 110, 11, 4,
                     "docs/refs/personagens/paiola/paiola sprites.png",
                     new Ataque[] {
-                        new Ataque("Ataque de boina", 16, ""),
-                        new Ataque("Ataque de Objeto", 24, ""),
-                        new Ataque("Herança", 20, "", true),
-                        new Ataque("Pergunta Direta", 8,
+                        new Ataque("Ataque de boina", 8, ""),
+                        new Ataque("Ataque de Objeto", 11, ""),
+                        new Ataque("Herança", 16, "", true),
+                        new Ataque("Pergunta Direta", 10,
                                 "assets/images/ataques/paiola_pergunta.png")
                     }),
             new Professor(
-                    "Papa", 100, 9, 4,
+                    "Papa", 100, 10, 3,
                     "docs/refs/personagens/papa/papa sprites.png",
                     new Ataque[] {
-                        new Ataque("Yes sir", 15, ""),
-                        new Ataque("Cafungada lendária", 25, ""),
-                        new Ataque("Aula cancelada", 20, "", true),
-                        new Ataque("Segunda Chamada", 8,
+                        new Ataque("Yes Sir", 8, ""),
+                        new Ataque("Cafungada Lendária", 11, ""),
+                        new Ataque("Aula Cancelada", 18, "", true),
+                        new Ataque("Segunda Chamada", 9,
                                 "assets/images/ataques/papa_segunda_chamada.png")
                     }),
             new Professor(
-                    "Perea", 100, 7, 2,
+                    "Perea", 110, 11, 4,
                     "docs/refs/personagens/perea/perea sprites.png",
                     new Ataque[] {
-                        new Ataque("Golpe de karatê", 18, ""),
-                        new Ataque("Esqueceu o nome no trabalho", 26, ""),
-                        new Ataque("Xingar a Unesp", 20, "", true),
-                        new Ataque("Revisão Final", 7,
+                        new Ataque("Golpe de karatê", 9, ""),
+                        new Ataque("Esqueceu o nome no trabalho", 12, ""),
+                        new Ataque("Xingar a Unesp", 16, "", true),
+                        new Ataque("Revisão Final", 10,
                                 "assets/images/ataques/perea_revisao.png")
                     })
         };

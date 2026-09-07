@@ -158,14 +158,14 @@ public class Jogador extends Personagem {
     private void configurarAtaquesIniciais() {
         ataquesAprendidos.clear();
         adicionarAtaqueInicial(
-                new Ataque("Canetada", 4, "assets/images/ataques/canetada.png"));
+                new Ataque("Canetada", 6, "assets/images/ataques/canetada.png"));
         adicionarAtaqueInicial(
-                new Ataque("Mochilada", 7, "assets/images/ataques/mochilada.png"));
+                new Ataque("Mochilada", 8, "assets/images/ataques/mochilada.png"));
         adicionarAtaqueInicial(new Ataque(
-                "Caderno Voador", 5,
+                "Caderno Voador", 7,
                 "assets/images/ataques/caderno_voador.png"));
         adicionarAtaqueInicial(new Ataque(
-                "Café Turbinado", 25,
+                "Café Turbinado", 20,
                 "assets/images/ataques/cafe_turbinado.png", true));
     }
 

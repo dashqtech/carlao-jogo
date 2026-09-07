@@ -25,6 +25,7 @@ import personagens.Professor;
 
 public class TelaBatalha extends JPanel {
     private static final int ALTURA_RETRATO_BATALHA = 400;
+    private static final int LIMITE_CURA_POR_BATALHA = 3;
 
     private JLabel labelNomeJogador;
     private JLabel labelNomeProfessor;
@@ -43,6 +44,8 @@ public class TelaBatalha extends JPanel {
     private Professor professorAtual;
     private int rodada;
     private boolean aguardandoJogador;
+    private int usosCuraJogador;
+    private int usosCuraProfessor;
 
     public TelaBatalha(JanelaDoJogo janela) {
         setLayout(new BorderLayout(16, 16));
@@ -163,6 +166,8 @@ public class TelaBatalha extends JPanel {
         barraVidaJogador.setMaximum(jogador.getVidaMaxima());
         barraVidaProfessor.setMaximum(professor.getVidaMaxima());
         rodada = 1;
+        usosCuraJogador = 0;
+        usosCuraProfessor = 0;
         aguardandoJogador = true;
         atualizarBotoes();
         atualizarBarras();
@@ -177,10 +182,14 @@ public class TelaBatalha extends JPanel {
                 Ataque ataque = ataques[indice];
                 String texto = ataque.getNome() + " (Nv. " + ataque.getNivel() + ")";
                 if (ataque.isCura()) {
-                    texto += " - Cura";
+                    int restantes = LIMITE_CURA_POR_BATALHA - usosCuraJogador;
+                    texto += " - Cura (" + restantes + " restantes)";
                 }
                 botoesAtaque[indice].setText(texto);
-                botoesAtaque[indice].setEnabled(true);
+                botoesAtaque[indice].setEnabled(
+                        aguardandoJogador
+                        && (!ataque.isCura()
+                        || usosCuraJogador < LIMITE_CURA_POR_BATALHA));
             } else {
                 botoesAtaque[indice].setText("Indisponível");
                 botoesAtaque[indice].setEnabled(false);
@@ -251,10 +260,21 @@ public class TelaBatalha extends JPanel {
         if (!podeJogadorAgir()) {
             return;
         }
-        aguardandoJogador = false;
-        habilitarControles(false);
 
         Ataque ataque = jogadorAtual.getAtaque(indiceAtaque);
+        if (ataque.isCura()
+                && usosCuraJogador >= LIMITE_CURA_POR_BATALHA) {
+            JOptionPane.showMessageDialog(this,
+                    "O limite de 3 curas desta batalha já foi usado.");
+            return;
+        }
+
+        aguardandoJogador = false;
+        habilitarControles(false);
+        if (ataque.isCura()) {
+            usosCuraJogador++;
+            atualizarBotoes();
+        }
         mostrarResultadoAtaque(jogadorAtual, professorAtual, ataque);
 
         if (!professorAtual.estaVivo()) {
@@ -300,7 +320,13 @@ public class TelaBatalha extends JPanel {
 
     private void realizarTurnoProfessor(JanelaDoJogo janela) {
         atualizarIndicadorTurno("Vez de " + professorAtual.getNome());
-        Ataque ataque = professorAtual.sortearAtaque();
+        boolean podeCurar = usosCuraProfessor < LIMITE_CURA_POR_BATALHA
+                && professorAtual.getVida()
+                <= professorAtual.getVidaMaxima() * 70 / 100;
+        Ataque ataque = professorAtual.sortearAtaque(podeCurar);
+        if (ataque.isCura()) {
+            usosCuraProfessor++;
+        }
         mostrarResultadoAtaque(professorAtual, jogadorAtual, ataque);
         atualizarBarras();
 
@@ -356,8 +382,15 @@ public class TelaBatalha extends JPanel {
     }
 
     private void habilitarControles(boolean habilitado) {
-        for (JButton botao : botoesAtaque) {
-            botao.setEnabled(habilitado);
+        Ataque[] ataques = jogadorAtual == null
+                ? new Ataque[0]
+                : jogadorAtual.getAtaques();
+        for (int indice = 0; indice < botoesAtaque.length; indice++) {
+            boolean disponivel = indice < ataques.length;
+            if (disponivel && ataques[indice].isCura()) {
+                disponivel = usosCuraJogador < LIMITE_CURA_POR_BATALHA;
+            }
+            botoesAtaque[indice].setEnabled(habilitado && disponivel);
         }
         botaoDefender.setEnabled(habilitado);
         botaoFugir.setEnabled(habilitado);
