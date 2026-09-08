@@ -10,7 +10,7 @@ public class BancoDeProfessores {
     public static Professor[] todos() {
         return new Professor[] {
             new Professor(
-                    "Andrea", 90, 9, 3,
+                    "Andrea", 1, 90, 9, 3,
                     "docs/refs/personagens/andrea/andrea sprites.png",
                     new Ataque[] {
                         new Ataque("Lista de 100 exercícios", 7, ""),
@@ -20,7 +20,7 @@ public class BancoDeProfessores {
                                 "assets/images/ataques/andrea_correcao.png")
                     }),
             new Professor(
-                    "Clayton", 115, 11, 5,
+                    "Clayton", 3, 115, 7, 5,
                     "docs/refs/personagens/clayton/Clayton redimensionado.png",
                     new Ataque[] {
                         new Ataque("Faltar Aula", 9, ""),
@@ -30,7 +30,7 @@ public class BancoDeProfessores {
                                 "assets/images/ataques/clayton_quadro.png")
                     }),
             new Professor(
-                    "Herculão", 95, 9, 3,
+                    "Herculão", 1, 95, 9, 3,
                     "docs/refs/personagens/herculão/hercules sprites.png",
                     new Ataque[] {
                         new Ataque("Modus tollens", 7, ""),
@@ -40,32 +40,32 @@ public class BancoDeProfessores {
                                 "assets/images/ataques/herculao_demonstracao.png")
                     }),
             new Professor(
-                    "Paiola", 115, 11, 4,
+                    "Paiola", 2, 115, 9, 4,
                     "docs/refs/personagens/paiola/paiola sprites.png",
                     new Ataque[] {
                         new Ataque("Ataque de boina", 8, ""),
                         new Ataque("Ataque de Objeto", 10, ""),
-                        new Ataque("Herança", 16, "", true),
+                        new Ataque("Herança", 14, "", true),
                         new Ataque("Pergunta Direta", 9,
                                 "assets/images/ataques/paiola_pergunta.png")
                     }),
             new Professor(
-                    "Papa", 120, 11, 5,
+                    "Papa", 4, 120, 5, 5,
                     "docs/refs/personagens/papa/papa sprites.png",
                     new Ataque[] {
                         new Ataque("Yes Sir", 9, ""),
                         new Ataque("Cafungada Lendária", 12, ""),
-                        new Ataque("Aula Cancelada", 18, "", true),
+                        new Ataque("Aula Cancelada", 12, "", true),
                         new Ataque("Segunda Chamada", 11,
                                 "assets/images/ataques/papa_segunda_chamada.png")
                     }),
             new Professor(
-                    "Perea", 110, 11, 5,
+                    "Perea", 3, 110, 7, 5,
                     "docs/refs/personagens/perea/perea sprites.png",
                     new Ataque[] {
                         new Ataque("Golpe de karatê", 9, ""),
                         new Ataque("Esqueceu o nome no trabalho", 11, ""),
-                        new Ataque("Xingar a Unesp", 18, "", true),
+                        new Ataque("Xingar a Unesp", 14, "", true),
                         new Ataque("Revisão Final", 10,
                                 "assets/images/ataques/perea_revisao.png")
                     })
@@ -102,6 +102,7 @@ public class BancoDeProfessores {
 
         return new Boss(
                 escolhido.getNome(),
+                escolhido.getNivel(),
                 escolhido.getVidaMaxima() + 30,
                 escolhido.getAtaque() + 5,
                 escolhido.getDefesa(),

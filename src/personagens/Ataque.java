@@ -103,6 +103,13 @@ public class Ataque {
         nivel = 1;
     }
 
+    public void ajustarNivel(int novoNivel) {
+        reiniciar();
+        while (nivel < novoNivel && melhorar()) {
+            // Cada melhoria aplica o mesmo aumento usado pelo jogador.
+        }
+    }
+
     private int calcularCategoriaForca() {
         if (cura) {
             if (danoInicial <= 16) {

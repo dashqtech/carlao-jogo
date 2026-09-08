@@ -5,6 +5,7 @@ import java.util.Random;
 // Professor usado como inimigo
 public class Professor extends Personagem {
 
+    private int nivel;
     private String caminhoImagem;
     private Ataque[] ataques;
 
@@ -35,9 +36,20 @@ public class Professor extends Personagem {
 
     public Professor(String nome, int vidaMaxima, int ataque, int defesa,
             String caminhoImagem, Ataque[] ataques) {
+        this(nome, 1, vidaMaxima, ataque, defesa, caminhoImagem, ataques);
+    }
+
+    public Professor(String nome, int nivel, int vidaMaxima, int ataque,
+            int defesa, String caminhoImagem, Ataque[] ataques) {
         super(nome, vidaMaxima, ataque, defesa);
+        this.nivel = Math.max(1, Math.min(nivel, 4));
         this.caminhoImagem = caminhoImagem;
         this.ataques = ataques;
+        ajustarNivelAtaques();
+    }
+
+    public int getNivel() {
+        return nivel;
     }
 
     public String getCaminhoImagem() {
@@ -50,6 +62,12 @@ public class Professor extends Personagem {
 
     public Ataque getAtaque(int indice) {
         return ataques[indice];
+    }
+
+    private void ajustarNivelAtaques() {
+        for (Ataque ataque : ataques) {
+            ataque.ajustarNivel(nivel);
+        }
     }
 
     public Ataque sortearAtaque() {

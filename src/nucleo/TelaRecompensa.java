@@ -77,7 +77,8 @@ public class TelaRecompensa extends JPanel {
         ataqueSelecionado = -1;
         titulo.setText("VITÓRIA CONTRA " + professor.getNome().toUpperCase());
         instrucao.setText(
-                "ESCOLHA EXATAMENTE UM GOLPE - ELE COMEÇA NO NÍVEL 1");
+                "PROFESSOR NÍVEL " + professor.getNivel()
+                + " - O GOLPE ESCOLHIDO COMEÇA NO NÍVEL 1");
         montarAtaques();
     }
 
@@ -88,10 +89,12 @@ public class TelaRecompensa extends JPanel {
 
         for (int indice = 0; indice < ataques.length; indice++) {
             Ataque ataque = ataques[indice];
-            String tipo = ataque.isCura() ? "CURA" : "DANO";
+            Ataque recompensa = ataque.copiarNoNivelInicial();
+            String tipo = recompensa.isCura() ? "CURA" : "DANO";
             JRadioButton opcao = new JRadioButton(
                     "<html><b>" + ataque.getNome() + "</b><br>"
-                    + tipo + ": " + ataque.getDano() + "</html>");
+                    + tipo + " NO NÍVEL 1: "
+                    + recompensa.getDano() + "</html>");
             opcao.setFont(new Font("Monospaced", Font.BOLD, 15));
             opcao.setForeground(TEXTO);
             opcao.setBackground(new Color(47, 24, 30));

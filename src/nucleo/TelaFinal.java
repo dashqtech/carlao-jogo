@@ -64,6 +64,13 @@ public class TelaFinal extends Tema.PainelGradiente {
         fundoVitoria = carregarFundoVitoria();
         fundoConclusao = carregarFundoConclusao();
         setLayout(new GridBagLayout());
+        animacaoConclusao = new Timer(40, evento -> {
+            if (fundoConclusaoAtivo) {
+                faseConclusao += 0.04;
+                repaint();
+            }
+        });
+        animacaoConclusao.setCoalesce(true);
 
         cartao = new CartaoResultado();
         cartao.setLayout(new BoxLayout(cartao, BoxLayout.Y_AXIS));
@@ -81,6 +88,8 @@ public class TelaFinal extends Tema.PainelGradiente {
         cartao.add(Box.createVerticalStrut(12));
 
         mensagem = criarEtiqueta("FIM DE JOGO", 52, Tema.TEXTO);
+        mensagem.setPreferredSize(new Dimension(650, 72));
+        mensagem.setMaximumSize(new Dimension(650, 72));
         mensagem.setAlignmentX(CENTER_ALIGNMENT);
         cartao.add(mensagem);
         cartao.add(Box.createVerticalStrut(14));
@@ -95,26 +104,25 @@ public class TelaFinal extends Tema.PainelGradiente {
 
         continuar = new BotaoResultado("CONTINUAR", new Color(37, 174, 117));
         configurarTamanho(continuar, 380, 52);
-        continuar.addActionListener(evento -> janela.continuarDepoisDoResultado(venceu));
+        continuar.addActionListener(evento -> {
+            animacaoConclusao.stop();
+            janela.continuarDepoisDoResultado(venceu);
+        });
         cartao.add(continuar);
         cartao.add(Box.createVerticalStrut(12));
 
         voltarAoMenu = new BotaoResultado("VOLTAR AO MENU", new Color(55, 61, 82));
         configurarTamanho(voltarAoMenu, 380, 48);
-        voltarAoMenu.addActionListener(evento -> janela.voltarAoMenu());
+        voltarAoMenu.addActionListener(evento -> {
+            animacaoConclusao.stop();
+            janela.voltarAoMenu();
+        });
         cartao.add(voltarAoMenu);
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(20, 20, 20, 20);
         add(cartao, gbc);
 
-        animacaoConclusao = new Timer(40, evento -> {
-            if (fundoConclusaoAtivo) {
-                faseConclusao += 0.04;
-                repaint();
-            }
-        });
-        animacaoConclusao.setCoalesce(true);
     }
 
     public void mostrarResultado(boolean venceu, String nomeJogador) {
@@ -134,9 +142,9 @@ public class TelaFinal extends Tema.PainelGradiente {
         setCores(new Color(10, 73, 54), new Color(12, 25, 38));
         mensagem.setText("APROVADO!");
         mensagem.setForeground(new Color(94, 224, 157));
-        detalhe.setText(formatarDetalhe(detalhePersonalizado == null
+        detalhe.setText(detalhePersonalizado == null
                 ? "Parabéns, " + nomeJogador + ". O professor foi derrotado!"
-                : detalhePersonalizado));
+                : detalhePersonalizado);
         continuar.setText("CONTINUAR EXPLORANDO");
         continuar.setCorBase(new Color(37, 174, 117));
     }
@@ -150,7 +158,7 @@ public class TelaFinal extends Tema.PainelGradiente {
         mensagem.setText("DERROTA");
         mensagem.setForeground(VERMELHO_DERROTA);
         detalhe.setForeground(new Color(255, 219, 220));
-        detalhe.setText(formatarDetalhe(fraseDoProfessor(nomeProfessor)));
+        detalhe.setText(fraseDoProfessor(nomeProfessor));
         continuar.setText("TENTAR NOVAMENTE");
         continuar.setCorBase(new Color(164, 42, 49));
     }
@@ -164,8 +172,8 @@ public class TelaFinal extends Tema.PainelGradiente {
         mensagem.setText("VITÓRIA");
         mensagem.setForeground(VERDE_VITORIA);
         detalhe.setForeground(new Color(220, 255, 226));
-        detalhe.setText(formatarDetalhe("\"Carlao vence " + nomeProfessor
-                + " e continua seu caminho para graduação\""));
+        detalhe.setText("\"Carlão venceu " + nomeProfessor
+                + " e continua seu caminho até a graduação.\"");
         continuar.setText("CONTINUAR CAMINHO");
         continuar.setCorBase(new Color(31, 139, 77));
     }
@@ -178,18 +186,21 @@ public class TelaFinal extends Tema.PainelGradiente {
         venceu = true;
         categoria.setText("JORNADA CONCLUÍDA");
         mensagem.setFont(new Font("Monospaced", Font.BOLD, 44));
-        mensagem.setText("Carlao está graduado!");
+        mensagem.setText(nomeJogador + " está graduado!");
         mensagem.setForeground(new Color(255, 215, 77));
         detalhe.setFont(new Font("Monospaced", Font.BOLD, 22));
         detalhe.setForeground(new Color(241, 255, 224));
-        detalhe.setText("Seu sonho está realizado menino!");
+        detalhe.setText("Seu sonho foi realizado, menino!");
         continuar.setText("VOLTAR AO MAPA");
         continuar.setCorBase(new Color(185, 125, 27));
         voltarAoMenu.setCorBase(new Color(30, 91, 76));
+        faseConclusao = 0;
+        animacaoConclusao.start();
         repaint();
     }
 
     private void prepararTela(boolean derrota) {
+        animacaoConclusao.stop();
         fundoDerrotaAtivo = derrota;
         fundoVitoriaAtivo = !derrota;
         fundoConclusaoAtivo = false;
@@ -212,31 +223,27 @@ public class TelaFinal extends Tema.PainelGradiente {
 
     private String fraseDoProfessor(String nomeProfessor) {
         if (nomeProfessor == null) {
-            return "\"Carlao foi reprovado e terá que tentar novamente\"";
+            return "\"Carlão foi reprovado e terá que tentar novamente.\"";
         }
         if (nomeProfessor.equalsIgnoreCase("Perea")) {
-            return "\"Carlao não projetou o computador de forma correta\"";
+            return "\"Carlão não projetou o computador corretamente.\"";
         }
         if (nomeProfessor.equalsIgnoreCase("Andrea")) {
-            return "\"Carlao nao conseguiu passar do FOR da Andrea\"";
+            return "\"Carlão não conseguiu passar do FOR da Andrea.\"";
         }
         if (nomeProfessor.equalsIgnoreCase("Paiola")) {
-            return "\"Carlao nao entregou o jogo do Paiola a tempo\"";
+            return "\"Carlão não entregou o jogo do Paiola a tempo.\"";
         }
         if (nomeProfessor.equalsIgnoreCase("Papa")) {
-            return "\"Carlao faltou mais que o Papa e foi reprovado\"";
+            return "\"Carlão faltou mais que o Papa e foi reprovado.\"";
         }
         if (nomeProfessor.equalsIgnoreCase("Clayton")) {
-            return "\"Carlao perdeu pro Thevenan e Norton\"";
+            return "\"Carlão perdeu para Thevenin e Norton.\"";
         }
         if (nomeProfessor.equalsIgnoreCase("Herculão")) {
-            return "\"Se Carlao nao for, então Carlao reprova!\"";
+            return "\"Se Carlão não for, então Carlão reprova!\"";
         }
-        return "\"Carlao foi reprovado por " + nomeProfessor + "\"";
-    }
-
-    private String formatarDetalhe(String texto) {
-        return texto;
+        return "\"Carlão foi reprovado por " + nomeProfessor + ".\"";
     }
 
     private BufferedImage carregarFundoDerrota() {
@@ -266,14 +273,6 @@ public class TelaFinal extends Tema.PainelGradiente {
             System.err.println("Não foi possível carregar o fundo de conclusão: "
                     + CAMINHO_FUNDO_CONCLUSAO);
             return null;
-        }
-    }
-
-    @Override
-    public void addNotify() {
-        super.addNotify();
-        if (animacaoConclusao != null) {
-            animacaoConclusao.start();
         }
     }
 

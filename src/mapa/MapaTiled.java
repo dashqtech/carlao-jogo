@@ -27,7 +27,9 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import personagens.BancoDeProfessores;
 import personagens.Jogador;
+import personagens.Professor;
 
 public class MapaTiled {
     private static final int ALTURA_PROFESSOR_MAPA = 118;
@@ -306,11 +308,15 @@ public class MapaTiled {
             int xDesenho = x + (tileWidth - largura) / 2;
             int yDesenho = y + tileHeight - ALTURA_PROFESSOR_MAPA;
             if (ts.nomeProfessor != null) {
+                Professor professor = BancoDeProfessores.buscarPorNome(
+                        ts.nomeProfessor);
+                int nivel = professor == null ? 1 : professor.getNivel();
                 professoresVisuais.add(new ProfessorVisual(
                         ts.nomeProfessor,
                         xDesenho,
                         yDesenho,
-                        largura));
+                        largura,
+                        nivel));
             }
             g2.drawImage(
                     ts.image,
@@ -481,35 +487,50 @@ public class MapaTiled {
         g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
 
         for (ProfessorVisual professor : professoresVisuais) {
-            if (!jogador.venceuProfessor(professor.nome)) {
-                continue;
-            }
-
-            String texto = "VENCIDO";
+            boolean vencido = jogador.venceuProfessor(professor.nome);
+            String texto = vencido ? "VENCIDO" : "NV. " + professor.nivel;
             FontMetrics metricas = g2.getFontMetrics();
-            int largura = metricas.stringWidth(texto) + 30;
+            int espacoIcone = vencido ? 30 : 20;
+            int largura = metricas.stringWidth(texto) + espacoIcone;
             int altura = 24;
             int x = professor.x + (professor.largura - largura) / 2;
             int y = professor.y - altura - 8;
 
-            Color cor = new Color(27, 155, 91);
+            Color cor = vencido
+                    ? new Color(27, 155, 91)
+                    : corDoNivel(professor.nivel);
             g2.setColor(new Color(0, 0, 0, 130));
             g2.fillRoundRect(x + 2, y + 3, largura, altura, 12, 12);
             g2.setColor(new Color(
                     cor.getRed(), cor.getGreen(), cor.getBlue(), 235));
             g2.fillRoundRect(x, y, largura, altura, 12, 12);
             g2.setColor(Color.WHITE);
-            g2.setStroke(new BasicStroke(
-                    2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.drawLine(x + 8, y + 12, x + 12, y + 16);
-            g2.drawLine(x + 12, y + 16, x + 19, y + 8);
+            if (vencido) {
+                g2.setStroke(new BasicStroke(
+                        2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.drawLine(x + 8, y + 12, x + 12, y + 16);
+                g2.drawLine(x + 12, y + 16, x + 19, y + 8);
+            }
             g2.drawString(
                     texto,
-                    x + 23,
+                    x + (vencido ? 23 : 10),
                     y + (altura - metricas.getHeight()) / 2
                             + metricas.getAscent());
         }
         g2.dispose();
+    }
+
+    private Color corDoNivel(int nivel) {
+        if (nivel <= 1) {
+            return new Color(42, 151, 90);
+        }
+        if (nivel == 2) {
+            return new Color(191, 139, 32);
+        }
+        if (nivel == 3) {
+            return new Color(194, 82, 35);
+        }
+        return new Color(155, 40, 49);
     }
 
     // aperta h pra testar o hitbox
@@ -633,12 +654,14 @@ public class MapaTiled {
         int x;
         int y;
         int largura;
+        int nivel;
 
-        ProfessorVisual(String nome, int x, int y, int largura) {
+        ProfessorVisual(String nome, int x, int y, int largura, int nivel) {
             this.nome = nome;
             this.x = x;
             this.y = y;
             this.largura = largura;
+            this.nivel = nivel;
         }
     }
 }

@@ -160,7 +160,8 @@ public class TelaBatalha extends JPanel {
         professorAtual = professor;
 
         labelNomeJogador.setText(jogador.getNome());
-        labelNomeProfessor.setText(professor.getNome());
+        labelNomeProfessor.setText(professor.getNome()
+                + "  |  NÍVEL " + professor.getNivel());
         spriteProfessor.setIcon(recortarRetrato(professor.getCaminhoImagem()));
 
         barraVidaJogador.setMaximum(jogador.getVidaMaxima());
@@ -345,12 +346,14 @@ public class TelaBatalha extends JPanel {
 
     private void mostrarResultadoAtaque(
             Personagem atacante, Personagem alvo, Ataque ataque) {
+        String nomeDoAtaque = ataque.getNome()
+                + " (Nv. " + ataque.getNivel() + ")";
         if (ataque.isCura()) {
             int vidaAnterior = atacante.getVida();
             atacante.recuperarVida(ataque.getDano());
             int recuperado = atacante.getVida() - vidaAnterior;
             JOptionPane.showMessageDialog(this,
-                    atacante.getNome() + " usou " + ataque.getNome()
+                    atacante.getNome() + " usou " + nomeDoAtaque
                     + " e recuperou " + recuperado + " de vida!");
         } else {
             boolean defesaAtiva = alvo.estaDefendendo();
@@ -363,7 +366,7 @@ public class TelaBatalha extends JPanel {
                             + " pontos de proteção."
                     : "";
             JOptionPane.showMessageDialog(this,
-                    atacante.getNome() + " usou " + ataque.getNome()
+                    atacante.getNome() + " usou " + nomeDoAtaque
                     + " e causou " + danoCausado + " de dano!" + defesa);
         }
         atualizarBarras();

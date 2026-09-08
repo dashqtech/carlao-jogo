@@ -23,6 +23,11 @@ public class Boss extends Professor {
         super(nome, vidaMaxima, ataque, defesa, caminhoImagem, ataques);
     }
 
+    public Boss(String nome, int nivel, int vidaMaxima, int ataque, int defesa,
+            String caminhoImagem, Ataque[] ataques) {
+        super(nome, nivel, vidaMaxima, ataque, defesa, caminhoImagem, ataques);
+    }
+
     @Override
     public void atacar(Personagem alvo) {
         int dano = getAtaque() + 10 - alvo.getDefesa();
