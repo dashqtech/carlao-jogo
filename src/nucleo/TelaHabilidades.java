@@ -31,7 +31,7 @@ public class TelaHabilidades extends JPanel {
 
     private static final String CAMINHO_FUNDO =
             "assets/images/tela_inicial_portaria.png";
-    private static final Color FUNDO_PAINEL = new Color(24, 14, 22, 225);
+    private static final Color FUNDO_PAINEL = new Color(24, 14, 22);
     private static final Color BORDA = new Color(247, 185, 65);
     private static final Color TEXTO = new Color(255, 238, 190);
     private static final Color BOTAO = new Color(143, 48, 42);
@@ -54,13 +54,17 @@ public class TelaHabilidades extends JPanel {
         setOpaque(true);
 
         JPanel cabecalho = criarPainel();
-        cabecalho.setLayout(new GridLayout(2, 1, 0, 4));
+        cabecalho.setLayout(new GridLayout(3, 1, 0, 4));
         JLabel titulo = criarLabel(
                 "HABILIDADES DO CARLÃO", 30, Font.BOLD, TEXTO);
         labelPontos = criarLabel(
                 "PONTOS DE MELHORIA: 0", 16, Font.BOLD, BORDA);
+        JLabel instrucao = criarLabel(
+                "ESCOLHA O GOLPE À ESQUERDA; O SLOT À DIREITA É PARA EQUIPAR",
+                13, Font.BOLD, new Color(230, 205, 164));
         cabecalho.add(titulo);
         cabecalho.add(labelPontos);
+        cabecalho.add(instrucao);
         add(cabecalho, BorderLayout.NORTH);
 
         modeloEquipados = new DefaultListModel<>();
@@ -69,9 +73,14 @@ public class TelaHabilidades extends JPanel {
         listaAprendidos = criarLista(modeloAprendidos);
 
         JPanel listas = new JPanel(new GridLayout(1, 2, 18, 0));
-        listas.setOpaque(false);
-        listas.add(criarPainelLista("GOLPES EQUIPADOS", listaEquipados));
-        listas.add(criarPainelLista("GOLPES APRENDIDOS", listaAprendidos));
+        listas.setBackground(FUNDO_PAINEL);
+        listas.setBorder(BorderFactory.createLineBorder(BORDA, 3));
+        listas.add(criarPainelLista(
+                "1. GOLPES APRENDIDOS - SELECIONE AQUI",
+                listaAprendidos));
+        listas.add(criarPainelLista(
+                "2. SLOTS EQUIPADOS - ESCOLHA O DESTINO",
+                listaEquipados));
         add(listas, BorderLayout.CENTER);
 
         JPanel rodape = criarPainel();
@@ -79,6 +88,7 @@ public class TelaHabilidades extends JPanel {
         labelDetalhes = criarLabel(
                 "SELECIONE UM GOLPE PARA VER OS DETALHES",
                 14, Font.BOLD, TEXTO);
+        labelDetalhes.setPreferredSize(new Dimension(900, 58));
         rodape.add(labelDetalhes, BorderLayout.NORTH);
 
         JPanel botoes = new JPanel(new GridLayout(1, 4, 12, 0));
@@ -103,11 +113,10 @@ public class TelaHabilidades extends JPanel {
                 atualizarDetalhesAprendido();
             }
         });
-        listaEquipados.addListSelectionListener(evento -> {
-            if (!evento.getValueIsAdjusting()) {
-                atualizarDetalhesEquipado();
-            }
-        });
+        listaAprendidos.setToolTipText(
+                "Golpe selecionado para melhorar, remover nível ou equipar");
+        listaEquipados.setToolTipText(
+                "Slot que receberá o golpe escolhido à esquerda");
     }
 
     public void preparar(Jogador jogador) {
@@ -206,28 +215,23 @@ public class TelaHabilidades extends JPanel {
                 listaAprendidos.getSelectedIndex()));
     }
 
-    private void atualizarDetalhesEquipado() {
-        if (jogador == null || listaEquipados.getSelectedIndex() < 0) {
-            return;
-        }
-        mostrarDetalhes(jogador.getAtaque(listaEquipados.getSelectedIndex()));
-    }
-
     private void mostrarDetalhes(Ataque ataque) {
-        String tipo = ataque.isCura() ? "CURA" : "DANO";
+        String tipo = ataque.isCura() ? "CURA" : "PODER";
         String custo = ataque.getNivel() >= 4
                 ? "NÍVEL MÁXIMO"
                 : "PRÓXIMO CUSTO: " + ataque.getCustoProximaMelhoria();
-        labelDetalhes.setText(ataque.getNome().toUpperCase()
-                + "  |  " + tipo + ": " + ataque.getDano()
-                + "  |  NÍVEL " + ataque.getNivel() + "/4"
-                + "  |  " + ataque.getCategoriaForca().toUpperCase()
-                + "  |  GANHO: +" + ataque.getAumentoPorNivel()
-                + "  |  " + custo);
+        labelDetalhes.setText("<html><div style='text-align:center'>"
+                + ataque.getNome().toUpperCase()
+                + " &nbsp; | &nbsp; " + tipo + ": " + ataque.getDano()
+                + " &nbsp; | &nbsp; NÍVEL " + ataque.getNivel() + "/4<br>"
+                + ataque.getCategoriaForca().toUpperCase()
+                + " &nbsp; | &nbsp; GANHO POR NÍVEL: +"
+                + ataque.getAumentoPorNivel()
+                + " &nbsp; | &nbsp; " + custo + "</div></html>");
     }
 
     private String resumo(Ataque ataque) {
-        String tipo = ataque.isCura() ? "CURA" : "DANO";
+        String tipo = ataque.isCura() ? "CURA" : "PODER";
         return ataque.getNome() + " | " + tipo + " " + ataque.getDano()
                 + " | NV. " + ataque.getNivel();
     }

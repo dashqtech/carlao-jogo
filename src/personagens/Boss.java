@@ -29,20 +29,12 @@ public class Boss extends Professor {
     }
 
     @Override
-    public void atacar(Personagem alvo) {
-        int dano = getAtaque() + 10 - alvo.getDefesa();
-        if (dano < 1) {
-            dano = 1;
-        }
-        alvo.receberDano(dano);
+    public int calcularDano(Personagem alvo) {
+        return super.calcularDano(alvo) + 10;
     }
 
     @Override
-    public void atacar(Ataque ataqueEscolhido, Personagem alvo) {
-        int dano = getAtaque() + ataqueEscolhido.getDano() + 10 - alvo.getDefesa();
-        if (dano < 1) {
-            dano = 1;
-        }
-        alvo.receberDano(dano);
+    public int calcularDano(Ataque ataqueEscolhido, Personagem alvo) {
+        return super.calcularDano(ataqueEscolhido, alvo) + 10;
     }
 }

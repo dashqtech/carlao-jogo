@@ -22,9 +22,11 @@ import personagens.Ataque;
 import personagens.Jogador;
 import personagens.Personagem;
 import personagens.Professor;
+import util.ImagemUtil;
 
 public class TelaBatalha extends JPanel {
-    private static final int ALTURA_RETRATO_BATALHA = 400;
+    private static final int ALTURA_RETRATO_BATALHA = 450;
+    private static final int LARGURA_MAXIMA_RETRATO = 360;
     private static final int LIMITE_CURA_POR_BATALHA = 3;
 
     private JLabel labelNomeJogador;
@@ -74,8 +76,9 @@ public class TelaBatalha extends JPanel {
         labelNomeJogador = criarNomePersonagem("Carlão");
         barraVidaJogador = criarBarraVida(Color.GREEN);
         spriteJogador = new JLabel(
-                new ImageIcon("assets/images/carlao sprites.png"),
+                recortarRetrato("assets/images/carlao sprites.png"),
                 SwingConstants.CENTER);
+        spriteJogador.setVerticalAlignment(SwingConstants.BOTTOM);
         painelJogador.add(labelNomeJogador, BorderLayout.NORTH);
         painelJogador.add(spriteJogador, BorderLayout.CENTER);
         painelJogador.add(barraVidaJogador, BorderLayout.SOUTH);
@@ -87,6 +90,7 @@ public class TelaBatalha extends JPanel {
         spriteProfessor = new JLabel(
                 new ImageIcon("assets/images/paiola sprites.png"),
                 SwingConstants.CENTER);
+        spriteProfessor.setVerticalAlignment(SwingConstants.BOTTOM);
         painelProfessor.add(labelNomeProfessor, BorderLayout.NORTH);
         painelProfessor.add(spriteProfessor, BorderLayout.CENTER);
         painelProfessor.add(barraVidaProfessor, BorderLayout.SOUTH);
@@ -181,10 +185,16 @@ public class TelaBatalha extends JPanel {
         for (int indice = 0; indice < botoesAtaque.length; indice++) {
             if (indice < ataques.length) {
                 Ataque ataque = ataques[indice];
-                String texto = ataque.getNome() + " (Nv. " + ataque.getNivel() + ")";
+                String texto = ataque.getNome()
+                        + " (Nv. " + ataque.getNivel() + ")";
                 if (ataque.isCura()) {
                     int restantes = LIMITE_CURA_POR_BATALHA - usosCuraJogador;
-                    texto += " - Cura (" + restantes + " restantes)";
+                    texto += " - Cura " + ataque.getDano()
+                            + " (" + restantes + " restantes)";
+                } else {
+                    texto += " - Dano "
+                            + jogadorAtual.calcularDano(
+                                    ataque, professorAtual);
                 }
                 botoesAtaque[indice].setText(texto);
                 botoesAtaque[indice].setEnabled(
@@ -210,10 +220,13 @@ public class TelaBatalha extends JPanel {
             } else {
                 retrato = folhaCompleta;
             }
-            retrato = removerEspacoTransparente(retrato);
+            retrato = ImagemUtil.recortarMaiorComponente(retrato);
 
-            int novaAltura = ALTURA_RETRATO_BATALHA;
-            int novaLargura = retrato.getWidth() * novaAltura / retrato.getHeight();
+            double escala = Math.min(
+                    ALTURA_RETRATO_BATALHA / (double) retrato.getHeight(),
+                    LARGURA_MAXIMA_RETRATO / (double) retrato.getWidth());
+            int novaAltura = (int) Math.round(retrato.getHeight() * escala);
+            int novaLargura = (int) Math.round(retrato.getWidth() * escala);
             Image imagemEscalada = retrato.getScaledInstance(
                     novaLargura, novaAltura, Image.SCALE_SMOOTH);
             return new ImageIcon(imagemEscalada);
@@ -221,40 +234,6 @@ public class TelaBatalha extends JPanel {
             System.out.println("Erro ao carregar o retrato: " + caminhoImagem);
             return new ImageIcon(caminhoImagem);
         }
-    }
-
-    private BufferedImage removerEspacoTransparente(BufferedImage imagem) {
-        int menorX = imagem.getWidth();
-        int menorY = imagem.getHeight();
-        int maiorX = -1;
-        int maiorY = -1;
-
-        for (int y = 0; y < imagem.getHeight(); y++) {
-            for (int x = 0; x < imagem.getWidth(); x++) {
-                int alpha = imagem.getRGB(x, y) >>> 24;
-                if (alpha > 10) {
-                    menorX = Math.min(menorX, x);
-                    menorY = Math.min(menorY, y);
-                    maiorX = Math.max(maiorX, x);
-                    maiorY = Math.max(maiorY, y);
-                }
-            }
-        }
-
-        if (maiorX < menorX || maiorY < menorY) {
-            return imagem;
-        }
-
-        int margem = 4;
-        menorX = Math.max(0, menorX - margem);
-        menorY = Math.max(0, menorY - margem);
-        maiorX = Math.min(imagem.getWidth() - 1, maiorX + margem);
-        maiorY = Math.min(imagem.getHeight() - 1, maiorY + margem);
-        return imagem.getSubimage(
-                menorX,
-                menorY,
-                maiorX - menorX + 1,
-                maiorY - menorY + 1);
     }
 
     private void realizarTurno(int indiceAtaque, JanelaDoJogo janela) {
@@ -359,15 +338,25 @@ public class TelaBatalha extends JPanel {
             boolean defesaAtiva = alvo.estaDefendendo();
             int bonusDefesa = alvo.getDefesa() - alvo.getDefesaBase();
             int vidaAnterior = alvo.getVida();
-            atacante.atacar(ataque, alvo);
+            int danoCalculado = atacante.atacar(ataque, alvo);
             int danoCausado = vidaAnterior - alvo.getVida();
+            int bonusAtaque = atacante.getUltimoBonusAtaque();
             String defesa = defesaAtiva
                     ? " A defesa adicionou " + bonusDefesa
                             + " pontos de proteção."
                     : "";
+            String bonus = bonusAtaque > 0
+                    ? " ATAQUE CRÍTICO! Dano-base "
+                            + atacante.getUltimoDanoBase()
+                            + " + bônus aleatório " + bonusAtaque + "."
+                    : " Dano-base: " + atacante.getUltimoDanoBase() + ".";
+            String limiteVida = danoCausado < danoCalculado
+                    ? " O restante excedeu a vida do alvo."
+                    : "";
             JOptionPane.showMessageDialog(this,
                     atacante.getNome() + " usou " + nomeDoAtaque
-                    + " e causou " + danoCausado + " de dano!" + defesa);
+                    + " e causou " + danoCausado + " de dano!"
+                    + bonus + defesa + limiteVida);
         }
         atualizarBarras();
     }

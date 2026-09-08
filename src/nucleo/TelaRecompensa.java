@@ -29,7 +29,7 @@ public class TelaRecompensa extends JPanel {
 
     private static final String CAMINHO_FUNDO =
             "assets/images/tela_inicial_portaria.png";
-    private static final Color FUNDO_PAINEL = new Color(24, 14, 22, 230);
+    private static final Color FUNDO_PAINEL = new Color(24, 14, 22);
     private static final Color BORDA = new Color(247, 185, 65);
     private static final Color TEXTO = new Color(255, 238, 190);
 
@@ -61,7 +61,7 @@ public class TelaRecompensa extends JPanel {
         JPanel centro = criarPainel();
         centro.setLayout(new BorderLayout(14, 14));
         painelAtaques = new JPanel(new GridLayout(2, 2, 12, 12));
-        painelAtaques.setOpaque(false);
+        painelAtaques.setBackground(FUNDO_PAINEL);
         centro.add(painelAtaques, BorderLayout.CENTER);
 
         JButton confirmar = criarBotao("APRENDER GOLPE");
@@ -90,11 +90,13 @@ public class TelaRecompensa extends JPanel {
         for (int indice = 0; indice < ataques.length; indice++) {
             Ataque ataque = ataques[indice];
             Ataque recompensa = ataque.copiarNoNivelInicial();
-            String tipo = recompensa.isCura() ? "CURA" : "DANO";
+            String tipo = recompensa.isCura() ? "CURA" : "PODER";
             JRadioButton opcao = new JRadioButton(
-                    "<html><b>" + ataque.getNome() + "</b><br>"
-                    + tipo + " NO NÍVEL 1: "
-                    + recompensa.getDano() + "</html>");
+                    "<html><div style='padding:8px'><b>"
+                    + ataque.getNome().toUpperCase() + "</b><br><br>"
+                    + "CARLÃO RECEBE NO NÍVEL 1<br>"
+                    + tipo + ": " + recompensa.getDano()
+                    + "</div></html>");
             opcao.setFont(new Font("Monospaced", Font.BOLD, 15));
             opcao.setForeground(TEXTO);
             opcao.setBackground(new Color(47, 24, 30));
@@ -103,9 +105,14 @@ public class TelaRecompensa extends JPanel {
                     BorderFactory.createEmptyBorder(18, 20, 18, 20)));
             opcao.setFocusPainted(false);
             opcao.setOpaque(true);
+            opcao.setHorizontalAlignment(SwingConstants.LEFT);
+            opcao.setVerticalAlignment(SwingConstants.CENTER);
 
             final int selecionado = indice;
-            opcao.addActionListener(evento -> ataqueSelecionado = selecionado);
+            opcao.addActionListener(evento -> {
+                ataqueSelecionado = selecionado;
+                atualizarCoresAtaques();
+            });
             if (jogador.possuiAtaque(ataque.getNome())) {
                 opcao.setEnabled(false);
                 opcao.setText(opcao.getText().replace(
@@ -117,6 +124,26 @@ public class TelaRecompensa extends JPanel {
 
         painelAtaques.revalidate();
         painelAtaques.repaint();
+    }
+
+    private void atualizarCoresAtaques() {
+        for (int indice = 0; indice < painelAtaques.getComponentCount();
+                indice++) {
+            JRadioButton opcao =
+                    (JRadioButton) painelAtaques.getComponent(indice);
+            if (opcao.isSelected()) {
+                opcao.setBackground(new Color(111, 45, 36));
+                opcao.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(
+                                new Color(255, 205, 92), 4),
+                        BorderFactory.createEmptyBorder(16, 18, 16, 18)));
+            } else {
+                opcao.setBackground(new Color(47, 24, 30));
+                opcao.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDA, 2),
+                        BorderFactory.createEmptyBorder(18, 20, 18, 20)));
+            }
+        }
     }
 
     private void confirmarEscolha() {

@@ -1,7 +1,13 @@
 package personagens;
 
+import java.util.Random;
+
 // Classe base dos personagens usados nas batalhas
 public abstract class Personagem {
+
+    private static final int CHANCE_BONUS_ATAQUE = 20;
+    private static final int PORCENTAGEM_BONUS_ATAQUE = 25;
+    private static final Random SORTEIO = new Random();
 
     private String nome;
     private int vida;
@@ -9,6 +15,8 @@ public abstract class Personagem {
     private int ataque;
     private int defesa;
     private boolean defendendo;
+    private int ultimoDanoBase;
+    private int ultimoBonusAtaque;
 
     public Personagem(String nome, int vidaMaxima, int ataque, int defesa) {
         this.nome = nome;
@@ -59,21 +67,49 @@ public abstract class Personagem {
     }
 
     // Calcula o dano e ataca outro personagem
-    public void atacar(Personagem alvo) {
-        int dano = ataque - alvo.getDefesa();
-        if (dano < 1) {
-            dano = 1;
-        }
-        alvo.receberDano(dano);
+    public int atacar(Personagem alvo) {
+        return aplicarAtaque(calcularDano(alvo), alvo);
     }
 
     // Usa um dos ataques escolhidos na batalha
-    public void atacar(Ataque ataqueEscolhido, Personagem alvo) {
+    public int atacar(Ataque ataqueEscolhido, Personagem alvo) {
+        return aplicarAtaque(calcularDano(ataqueEscolhido, alvo), alvo);
+    }
+
+    public int calcularDano(Personagem alvo) {
+        int dano = ataque - alvo.getDefesa();
+        return Math.max(1, dano);
+    }
+
+    public int calcularDano(Ataque ataqueEscolhido, Personagem alvo) {
         int dano = ataque + ataqueEscolhido.getDano() - alvo.getDefesa();
-        if (dano < 1) {
-            dano = 1;
+        return Math.max(1, dano);
+    }
+
+    public int getUltimoDanoBase() {
+        return ultimoDanoBase;
+    }
+
+    public int getUltimoBonusAtaque() {
+        return ultimoBonusAtaque;
+    }
+
+    public static int getChanceBonusAtaque() {
+        return CHANCE_BONUS_ATAQUE;
+    }
+
+    private int aplicarAtaque(int danoBase, Personagem alvo) {
+        ultimoDanoBase = danoBase;
+        ultimoBonusAtaque = 0;
+        if (SORTEIO.nextInt(100) < CHANCE_BONUS_ATAQUE) {
+            ultimoBonusAtaque = Math.max(
+                    1,
+                    (int) Math.ceil(danoBase
+                            * PORCENTAGEM_BONUS_ATAQUE / 100.0));
         }
-        alvo.receberDano(dano);
+        int danoTotal = ultimoDanoBase + ultimoBonusAtaque;
+        alvo.receberDano(danoTotal);
+        return danoTotal;
     }
 
     // Ativa a defesa até receber o próximo ataque
