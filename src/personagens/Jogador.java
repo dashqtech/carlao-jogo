@@ -63,15 +63,34 @@ public class Jogador extends Personagem {
     }
 
     private boolean melhorar(Ataque ataque) {
-        if (pontos <= 0 || ataque == null) {
+        if (ataque == null) {
+            return false;
+        }
+
+        int custo = ataque.getCustoProximaMelhoria();
+        if (custo <= 0 || pontos < custo) {
             return false;
         }
 
         if (ataque.melhorar()) {
-            pontos--;
+            pontos -= custo;
             return true;
         }
 
+        return false;
+    }
+
+    public boolean removerMelhoriaAtaqueAprendido(int indice) {
+        if (indice < 0 || indice >= ataquesAprendidos.size()) {
+            return false;
+        }
+
+        Ataque ataque = ataquesAprendidos.get(indice);
+        int reembolso = ataque.getReembolsoUltimaMelhoria();
+        if (ataque.reduzirNivel()) {
+            pontos += reembolso;
+            return true;
+        }
         return false;
     }
 

@@ -81,16 +81,19 @@ public class TelaHabilidades extends JPanel {
                 14, Font.BOLD, TEXTO);
         rodape.add(labelDetalhes, BorderLayout.NORTH);
 
-        JPanel botoes = new JPanel(new GridLayout(1, 3, 12, 0));
+        JPanel botoes = new JPanel(new GridLayout(1, 4, 12, 0));
         botoes.setOpaque(false);
         JButton equipar = criarBotao("EQUIPAR / TROCAR");
         equipar.addActionListener(evento -> equiparSelecionado());
         JButton melhorar = criarBotao("MELHORAR");
         melhorar.addActionListener(evento -> melhorarSelecionado());
+        JButton removerNivel = criarBotao("REMOVER NÍVEL");
+        removerNivel.addActionListener(evento -> removerNivelSelecionado());
         JButton voltar = criarBotao("VOLTAR AO MAPA");
         voltar.addActionListener(evento -> janela.fecharHabilidades());
         botoes.add(equipar);
         botoes.add(melhorar);
+        botoes.add(removerNivel);
         botoes.add(voltar);
         rodape.add(botoes, BorderLayout.SOUTH);
         add(rodape, BorderLayout.SOUTH);
@@ -159,13 +162,38 @@ public class TelaHabilidades extends JPanel {
                     ataque.getNome() + " já está no nível máximo.");
             return;
         }
-        if (jogador.getPontos() <= 0) {
+        int custo = ataque.getCustoProximaMelhoria();
+        if (jogador.getPontos() < custo) {
             JOptionPane.showMessageDialog(this,
-                    "Carlão não possui pontos de melhoria.");
+                    "São necessários " + custo + " pontos para melhorar "
+                    + ataque.getNome() + ".");
             return;
         }
 
         jogador.melhorarAtaqueAprendido(indice);
+        atualizarListas();
+        listaAprendidos.setSelectedIndex(indice);
+    }
+
+    private void removerNivelSelecionado() {
+        int indice = listaAprendidos.getSelectedIndex();
+        if (indice < 0) {
+            JOptionPane.showMessageDialog(this, "Selecione um golpe.");
+            return;
+        }
+
+        Ataque ataque = jogador.getAtaquesAprendidos().get(indice);
+        if (ataque.getNivel() <= 1) {
+            JOptionPane.showMessageDialog(this,
+                    ataque.getNome() + " já está no nível inicial.");
+            return;
+        }
+
+        int reembolso = ataque.getReembolsoUltimaMelhoria();
+        jogador.removerMelhoriaAtaqueAprendido(indice);
+        JOptionPane.showMessageDialog(this,
+                "Nível removido. " + reembolso
+                + (reembolso == 1 ? " ponto devolvido." : " pontos devolvidos."));
         atualizarListas();
         listaAprendidos.setSelectedIndex(indice);
     }
@@ -187,9 +215,15 @@ public class TelaHabilidades extends JPanel {
 
     private void mostrarDetalhes(Ataque ataque) {
         String tipo = ataque.isCura() ? "CURA" : "DANO";
+        String custo = ataque.getNivel() >= 4
+                ? "NÍVEL MÁXIMO"
+                : "PRÓXIMO CUSTO: " + ataque.getCustoProximaMelhoria();
         labelDetalhes.setText(ataque.getNome().toUpperCase()
                 + "  |  " + tipo + ": " + ataque.getDano()
-                + "  |  NÍVEL " + ataque.getNivel() + "/4");
+                + "  |  NÍVEL " + ataque.getNivel() + "/4"
+                + "  |  " + ataque.getCategoriaForca().toUpperCase()
+                + "  |  GANHO: +" + ataque.getAumentoPorNivel()
+                + "  |  " + custo);
     }
 
     private String resumo(Ataque ataque) {
