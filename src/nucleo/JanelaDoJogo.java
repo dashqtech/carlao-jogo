@@ -130,13 +130,9 @@ public class JanelaDoJogo extends JFrame {
                 return;
             }
 
-            telaFinal.mostrarResultado(
-                    true,
-                    jogador.getNome(),
-                    "Professor já vencido: " + professorAtual.getNome()
-                            + ". Sem nova recompensa.");
+            telaFinal.mostrarVitoria(professorAtual.getNome(), null);
         } else {
-            telaFinal.mostrarResultado(false, jogador.getNome());
+            telaFinal.mostrarDerrota(professorAtual.getNome());
         }
         mostrarTela(TELA_FINAL);
     }
@@ -147,11 +143,7 @@ public class JanelaDoJogo extends JFrame {
                     jogador.getNome(), BancoDeProfessores.quantidade());
             conclusaoPendente = false;
         } else {
-            telaFinal.mostrarResultado(
-                    true,
-                    jogador.getNome(),
-                    "Novo golpe: " + nomeAtaque
-                            + ". Você ganhou 1 ponto de melhoria.");
+            telaFinal.mostrarVitoria(professorAtual.getNome(), nomeAtaque);
         }
         mostrarTela(TELA_FINAL);
     }
