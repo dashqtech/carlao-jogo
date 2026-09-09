@@ -12,7 +12,6 @@ import personagens.BancoDeProfessores;
 import personagens.Jogador;
 import personagens.Professor;
 
-// Janela principal do jogo.
 public class JanelaDoJogo extends JFrame {
 
     private static final String TELA_MENU = "menu";
@@ -74,12 +73,16 @@ public class JanelaDoJogo extends JFrame {
     }
 
     private void mostrarTela(String nome) {
+        if (telaMapa != null && !TELA_MAPA.equals(nome)) {
+            telaMapa.pausar();
+        }
         layout.show(painelPrincipal, nome);
     }
 
     public void iniciarJogo() {
-        jogador = new Jogador("Carlão", 100, 12, 5);
+        jogador = new Jogador("Carlão", 100, 9, 5);
         professorAtual.restaurarVida();
+        telaMapa.reiniciarPosicao();
         mostrarMapa();
     }
 
@@ -100,7 +103,7 @@ public class JanelaDoJogo extends JFrame {
         if (professorEncontrado == null) {
             JOptionPane.showMessageDialog(this,
                     "Professor não encontrado: " + nomeInimigo);
-            mostrarTela(TELA_MAPA);
+            mostrarMapa();
             return;
         }
         professorAtual = professorEncontrado;
@@ -168,7 +171,7 @@ public class JanelaDoJogo extends JFrame {
         if (venceu) {
             mostrarMapa();
         } else {
-            // Se ele for derrotado e for tentar de novo, repassa o nome
+            // Mantém o nome quando o jogador tenta novamente.
             iniciarBatalha(professorAtual.getNome());
         }
     }

@@ -22,11 +22,9 @@ import personagens.Ataque;
 import personagens.Jogador;
 import personagens.Personagem;
 import personagens.Professor;
-import util.ImagemUtil;
 
 public class TelaBatalha extends JPanel {
-    private static final int ALTURA_RETRATO_BATALHA = 450;
-    private static final int LARGURA_MAXIMA_RETRATO = 360;
+    private static final int ALTURA_RETRATO_PROFESSOR = 320;
     private static final int LIMITE_CURA_POR_BATALHA = 3;
 
     private JLabel labelNomeJogador;
@@ -76,9 +74,8 @@ public class TelaBatalha extends JPanel {
         labelNomeJogador = criarNomePersonagem("Carlão");
         barraVidaJogador = criarBarraVida(Color.GREEN);
         spriteJogador = new JLabel(
-                recortarRetrato("assets/images/carlao sprites.png"),
+                new ImageIcon("assets/images/carlao sprites.png"),
                 SwingConstants.CENTER);
-        spriteJogador.setVerticalAlignment(SwingConstants.BOTTOM);
         painelJogador.add(labelNomeJogador, BorderLayout.NORTH);
         painelJogador.add(spriteJogador, BorderLayout.CENTER);
         painelJogador.add(barraVidaJogador, BorderLayout.SOUTH);
@@ -90,7 +87,9 @@ public class TelaBatalha extends JPanel {
         spriteProfessor = new JLabel(
                 new ImageIcon("assets/images/paiola sprites.png"),
                 SwingConstants.CENTER);
-        spriteProfessor.setVerticalAlignment(SwingConstants.BOTTOM);
+        spriteProfessor.setVerticalAlignment(SwingConstants.TOP);
+        spriteProfessor.setBorder(
+                BorderFactory.createEmptyBorder(0, 0, 0, 70));
         painelProfessor.add(labelNomeProfessor, BorderLayout.NORTH);
         painelProfessor.add(spriteProfessor, BorderLayout.CENTER);
         painelProfessor.add(barraVidaProfessor, BorderLayout.SOUTH);
@@ -148,7 +147,7 @@ public class TelaBatalha extends JPanel {
             painelAcoes.add(botoesAtaque[indice]);
         }
 
-        botaoDefender = new JButton("Defender");
+        botaoDefender = new JButton("<html><center>Defender<br>Dobra a defesa | 25% de bloquear tudo</center></html>");
         botaoDefender.addActionListener(evento -> defender(janela));
         painelAcoes.add(botaoDefender);
 
@@ -165,7 +164,7 @@ public class TelaBatalha extends JPanel {
 
         labelNomeJogador.setText(jogador.getNome());
         labelNomeProfessor.setText(professor.getNome()
-                + "  |  NÍVEL " + professor.getNivel());
+                + "  |  Nível " + professor.getNivel());
         spriteProfessor.setIcon(recortarRetrato(professor.getCaminhoImagem()));
 
         barraVidaJogador.setMaximum(jogador.getVidaMaxima());
@@ -176,7 +175,7 @@ public class TelaBatalha extends JPanel {
         aguardandoJogador = true;
         atualizarBotoes();
         atualizarBarras();
-        atualizarIndicadorTurno("Vez de " + jogador.getNome());
+        atualizarIndicadorTurno(textoEscolhaAcao());
         habilitarControles(true);
     }
 
@@ -185,24 +184,46 @@ public class TelaBatalha extends JPanel {
         for (int indice = 0; indice < botoesAtaque.length; indice++) {
             if (indice < ataques.length) {
                 Ataque ataque = ataques[indice];
-                String texto = ataque.getNome()
-                        + " (Nv. " + ataque.getNivel() + ")";
+                String informacao;
                 if (ataque.isCura()) {
                     int restantes = LIMITE_CURA_POR_BATALHA - usosCuraJogador;
-                    texto += " - Cura " + ataque.getDano()
-                            + " (" + restantes + " restantes)";
+                    if (jogadorAtual.getVida()
+                            >= jogadorAtual.getVidaMaxima()) {
+                        informacao = "CURA | Recupera " + ataque.getDano()
+                                + " | VIDA CHEIA";
+                    } else {
+                        informacao = "CURA | Recupera " + ataque.getDano()
+                                + " | Usos restantes: " + restantes;
+                    }
                 } else {
-                    texto += " - Dano "
-                            + jogadorAtual.calcularDano(
-                                    ataque, professorAtual);
+                    int danoPrevisto = jogadorAtual.calcularDano(
+                            ataque, professorAtual);
+                    informacao = "Poder: " + ataque.getDano()
+                            + " | Dano base: " + danoPrevisto
+                            + "<br>Crítico: "
+                            + Personagem.getChanceBonusAtaque() + "%";
                 }
-                botoesAtaque[indice].setText(texto);
+                botoesAtaque[indice].setText("<html><center>"
+                        + ataque.getNome() + " - Nv. " + ataque.getNivel()
+                        + "<br>" + informacao + "</center></html>");
+                botoesAtaque[indice].setToolTipText(
+                        ataque.isCura()
+                        ? "Habilidade de cura: recupera "
+                                + ataque.getDano() + " de vida"
+                        : "Dano base = ataque do Carlão "
+                                + jogadorAtual.getAtaque() + " + poder "
+                                + ataque.getDano() + " - defesa "
+                                + professorAtual.getDefesaBase()
+                                + ". Crítico e defesa podem mudar o total.");
                 botoesAtaque[indice].setEnabled(
                         aguardandoJogador
                         && (!ataque.isCura()
-                        || usosCuraJogador < LIMITE_CURA_POR_BATALHA));
+                        || usosCuraJogador < LIMITE_CURA_POR_BATALHA
+                        && jogadorAtual.getVida()
+                                < jogadorAtual.getVidaMaxima()));
             } else {
                 botoesAtaque[indice].setText("Indisponível");
+                botoesAtaque[indice].setToolTipText(null);
                 botoesAtaque[indice].setEnabled(false);
             }
         }
@@ -213,20 +234,18 @@ public class TelaBatalha extends JPanel {
             BufferedImage folhaCompleta = ImageIO.read(new File(caminhoImagem));
             BufferedImage retrato;
             if (folhaCompleta.getWidth() > folhaCompleta.getHeight()) {
-                int larguraRecorte = folhaCompleta.getWidth() / 4;
-                int posicaoX = folhaCompleta.getWidth() - larguraRecorte;
+                int posicaoX = encontrarInicioRetratoFrontal(folhaCompleta);
+                int larguraRecorte = folhaCompleta.getWidth() - posicaoX;
                 retrato = folhaCompleta.getSubimage(
                         posicaoX, 0, larguraRecorte, folhaCompleta.getHeight());
             } else {
                 retrato = folhaCompleta;
             }
-            retrato = ImagemUtil.recortarMaiorComponente(retrato);
+            retrato = removerEspacoTransparente(retrato);
 
-            double escala = Math.min(
-                    ALTURA_RETRATO_BATALHA / (double) retrato.getHeight(),
-                    LARGURA_MAXIMA_RETRATO / (double) retrato.getWidth());
-            int novaAltura = (int) Math.round(retrato.getHeight() * escala);
-            int novaLargura = (int) Math.round(retrato.getWidth() * escala);
+            int novaAltura = ALTURA_RETRATO_PROFESSOR;
+            int novaLargura = retrato.getWidth() * novaAltura
+                    / retrato.getHeight();
             Image imagemEscalada = retrato.getScaledInstance(
                     novaLargura, novaAltura, Image.SCALE_SMOOTH);
             return new ImageIcon(imagemEscalada);
@@ -234,6 +253,82 @@ public class TelaBatalha extends JPanel {
             System.out.println("Erro ao carregar o retrato: " + caminhoImagem);
             return new ImageIcon(caminhoImagem);
         }
+    }
+
+    private int encontrarInicioRetratoFrontal(BufferedImage folha) {
+        int inicioBusca = folha.getWidth() * 55 / 100;
+        int fimBusca = folha.getWidth() * 80 / 100;
+        int inicioFaixa = -1;
+        int melhorFim = -1;
+        int maiorFaixa = 0;
+
+        for (int x = inicioBusca; x <= fimBusca; x++) {
+            if (colunaTransparente(folha, x)) {
+                if (inicioFaixa < 0) {
+                    inicioFaixa = x;
+                }
+            } else if (inicioFaixa >= 0) {
+                int tamanho = x - inicioFaixa;
+                if (tamanho > maiorFaixa) {
+                    maiorFaixa = tamanho;
+                    melhorFim = x;
+                }
+                inicioFaixa = -1;
+            }
+        }
+
+        if (inicioFaixa >= 0 && fimBusca - inicioFaixa + 1 > maiorFaixa) {
+            melhorFim = fimBusca + 1;
+            maiorFaixa = fimBusca - inicioFaixa + 1;
+        }
+
+        if (maiorFaixa >= 3 && melhorFim < folha.getWidth()) {
+            return melhorFim;
+        }
+        return folha.getWidth() * 3 / 4;
+    }
+
+    private boolean colunaTransparente(BufferedImage imagem, int x) {
+        for (int y = 0; y < imagem.getHeight(); y++) {
+            if ((imagem.getRGB(x, y) >>> 24) > 10) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private BufferedImage removerEspacoTransparente(BufferedImage imagem) {
+        int menorX = imagem.getWidth();
+        int menorY = imagem.getHeight();
+        int maiorX = -1;
+        int maiorY = -1;
+
+        for (int y = 0; y < imagem.getHeight(); y++) {
+            for (int x = 0; x < imagem.getWidth(); x++) {
+                int alpha = imagem.getRGB(x, y) >>> 24;
+                if (alpha > 10) {
+                    menorX = Math.min(menorX, x);
+                    menorY = Math.min(menorY, y);
+                    maiorX = Math.max(maiorX, x);
+                    maiorY = Math.max(maiorY, y);
+                }
+            }
+        }
+
+        if (maiorX < menorX || maiorY < menorY) {
+            return imagem;
+        }
+
+        int margem = 4;
+        menorX = Math.max(0, menorX - margem);
+        menorY = Math.max(0, menorY - margem);
+        maiorX = Math.min(imagem.getWidth() - 1, maiorX + margem);
+        maiorY = Math.min(imagem.getHeight() - 1, maiorY + margem);
+        return imagem.getSubimage(
+                menorX,
+                menorY,
+                maiorX - menorX + 1,
+                maiorY - menorY + 1);
     }
 
     private void realizarTurno(int indiceAtaque, JanelaDoJogo janela) {
@@ -248,38 +343,20 @@ public class TelaBatalha extends JPanel {
                     "O limite de 3 curas desta batalha já foi usado.");
             return;
         }
-
-        aguardandoJogador = false;
-        habilitarControles(false);
-        if (ataque.isCura()) {
-            usosCuraJogador++;
-            atualizarBotoes();
-        }
-        mostrarResultadoAtaque(jogadorAtual, professorAtual, ataque);
-
-        if (!professorAtual.estaVivo()) {
-            atualizarBarras();
-            atualizarIndicadorTurno("Vitória de " + jogadorAtual.getNome());
+        if (ataque.isCura()
+                && jogadorAtual.getVida() >= jogadorAtual.getVidaMaxima()) {
             JOptionPane.showMessageDialog(this,
-                    "Você derrotou " + professorAtual.getNome() + "!");
-            janela.finalizarBatalha(ResultadoBatalha.VITORIA);
+                    "A vida do Carlão já está cheia.");
             return;
         }
-
-        realizarTurnoProfessor(janela);
+        resolverRodada(ataque, false, janela);
     }
 
     private void defender(JanelaDoJogo janela) {
         if (!podeJogadorAgir()) {
             return;
         }
-        aguardandoJogador = false;
-        habilitarControles(false);
-        jogadorAtual.defender();
-        atualizarIndicadorTurno("Defesa ativa: " + jogadorAtual.getNome());
-        JOptionPane.showMessageDialog(this,
-                "Você se defendeu. Sua defesa vale o dobro até o próximo ataque!");
-        realizarTurnoProfessor(janela);
+        resolverRodada(null, true, janela);
     }
 
     private void fugir(JanelaDoJogo janela) {
@@ -295,32 +372,105 @@ public class TelaBatalha extends JPanel {
             return;
         }
         JOptionPane.showMessageDialog(this, "Não foi possível fugir!");
-        realizarTurnoProfessor(janela);
+        resolverRodada(null, false, janela);
     }
 
-    private void realizarTurnoProfessor(JanelaDoJogo janela) {
+    private void resolverRodada(Ataque ataqueJogador,
+            boolean jogadorVaiDefender, JanelaDoJogo janela) {
+        aguardandoJogador = false;
+        habilitarControles(false);
+
+        boolean ataqueOfensivo = ataqueJogador != null
+                && !ataqueJogador.isCura()
+                && !jogadorVaiDefender;
+        boolean professorVaiDefender = ataqueOfensivo
+                && professorAtual.deveDefender();
+        if (professorVaiDefender) {
+            professorAtual.defender();
+            atualizarIndicadorTurno(
+                    professorAtual.getNome() + " escolheu se defender");
+            JOptionPane.showMessageDialog(this,
+                    professorAtual.getNome()
+                    + " se defendeu. A defesa foi dobrada e há "
+                    + Personagem.getChanceBloqueioTotal()
+                    + "% de chance de bloquear todo o dano.");
+        }
+
+        executarAcaoJogador(ataqueJogador, jogadorVaiDefender);
+        if (finalizarSeNecessario(janela)) {
+            return;
+        }
+
+        if (!professorVaiDefender) {
+            executarAcaoProfessor();
+            if (finalizarSeNecessario(janela)) {
+                return;
+            }
+        }
+
+        rodada++;
+        aguardandoJogador = true;
+        atualizarBotoes();
+        atualizarIndicadorTurno(textoEscolhaAcao());
+        habilitarControles(true);
+    }
+
+    private void executarAcaoJogador(Ataque ataque, boolean defender) {
+        if (!jogadorAtual.estaVivo()) {
+            return;
+        }
+        atualizarIndicadorTurno("Vez de " + jogadorAtual.getNome());
+        if (defender) {
+            jogadorAtual.defender();
+            JOptionPane.showMessageDialog(this,
+                    "Você se defendeu. Sua defesa vale o dobro até o próximo ataque"
+                    + " e pode bloquear todo o dano em "
+                    + Personagem.getChanceBloqueioTotal() + "% das vezes!");
+        } else if (ataque != null) {
+            if (ataque.isCura()) {
+                usosCuraJogador++;
+            }
+            mostrarResultadoAtaque(jogadorAtual, professorAtual, ataque);
+        }
+    }
+
+    private void executarAcaoProfessor() {
+        if (!professorAtual.estaVivo()) {
+            return;
+        }
         atualizarIndicadorTurno("Vez de " + professorAtual.getNome());
         boolean podeCurar = usosCuraProfessor < LIMITE_CURA_POR_BATALHA
+                && professorAtual.getVida() < professorAtual.getVidaMaxima()
                 && professorAtual.getVida()
-                <= professorAtual.getVidaMaxima() * 70 / 100;
+                        <= professorAtual.getVidaMaxima() * 70 / 100;
         Ataque ataque = professorAtual.sortearAtaque(podeCurar);
         if (ataque.isCura()) {
             usosCuraProfessor++;
         }
         mostrarResultadoAtaque(professorAtual, jogadorAtual, ataque);
-        atualizarBarras();
+    }
 
+    private boolean finalizarSeNecessario(JanelaDoJogo janela) {
+        atualizarBarras();
+        if (!professorAtual.estaVivo()) {
+            atualizarIndicadorTurno("Vitória de " + jogadorAtual.getNome());
+            JOptionPane.showMessageDialog(this,
+                    "Você derrotou " + professorAtual.getNome() + "!");
+            janela.finalizarBatalha(ResultadoBatalha.VITORIA);
+            return true;
+        }
         if (!jogadorAtual.estaVivo()) {
             atualizarIndicadorTurno("Derrota de " + jogadorAtual.getNome());
-            JOptionPane.showMessageDialog(this, "Você foi reprovado (derrotado)!");
+            JOptionPane.showMessageDialog(this,
+                    "Você foi reprovado (derrotado)!");
             janela.finalizarBatalha(ResultadoBatalha.DERROTA);
-            return;
+            return true;
         }
+        return false;
+    }
 
-        rodada++;
-        aguardandoJogador = true;
-        atualizarIndicadorTurno("Vez de " + jogadorAtual.getNome());
-        habilitarControles(true);
+    private String textoEscolhaAcao() {
+        return "Vez do Carlão: escolha uma ação";
     }
 
     private void mostrarResultadoAtaque(
@@ -337,19 +487,27 @@ public class TelaBatalha extends JPanel {
         } else {
             boolean defesaAtiva = alvo.estaDefendendo();
             int bonusDefesa = alvo.getDefesa() - alvo.getDefesaBase();
-            int vidaAnterior = alvo.getVida();
-            int danoCalculado = atacante.atacar(ataque, alvo);
-            int danoCausado = vidaAnterior - alvo.getVida();
+            int danoCausado = atacante.atacar(ataque, alvo);
             int bonusAtaque = atacante.getUltimoBonusAtaque();
+            if (alvo.bloqueouUltimoAtaque()) {
+                JOptionPane.showMessageDialog(this,
+                        alvo.getNome() + " bloqueou completamente o golpe "
+                        + nomeDoAtaque + " de " + atacante.getNome()
+                        + " e não sofreu dano!");
+                atualizarBarras();
+                return;
+            }
             String defesa = defesaAtiva
                     ? " A defesa adicionou " + bonusDefesa
                             + " pontos de proteção."
                     : "";
             String bonus = bonusAtaque > 0
-                    ? " ATAQUE CRÍTICO! Dano-base "
+                    ? " ATAQUE CRÍTICO! Dano calculado "
                             + atacante.getUltimoDanoBase()
                             + " + bônus aleatório " + bonusAtaque + "."
-                    : " Dano-base: " + atacante.getUltimoDanoBase() + ".";
+                    : " Dano calculado: "
+                            + atacante.getUltimoDanoBase() + ".";
+            int danoCalculado = atacante.getUltimoDanoBase() + bonusAtaque;
             String limiteVida = danoCausado < danoCalculado
                     ? " O restante excedeu a vida do alvo."
                     : "";
@@ -380,7 +538,9 @@ public class TelaBatalha extends JPanel {
         for (int indice = 0; indice < botoesAtaque.length; indice++) {
             boolean disponivel = indice < ataques.length;
             if (disponivel && ataques[indice].isCura()) {
-                disponivel = usosCuraJogador < LIMITE_CURA_POR_BATALHA;
+                disponivel = usosCuraJogador < LIMITE_CURA_POR_BATALHA
+                        && jogadorAtual.getVida()
+                                < jogadorAtual.getVidaMaxima();
             }
             botoesAtaque[indice].setEnabled(habilitado && disponivel);
         }

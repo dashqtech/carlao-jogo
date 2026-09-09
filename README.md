@@ -1,66 +1,80 @@
 # Carlão
 
-Jogo 2D em Java/Swing para o trabalho de Programação Orientada a Objetos.
+Jogo 2D em Java/Swing desenvolvido para o trabalho de Programação Orientada a
+Objetos.
 
-## Estado atual
+## Como funciona
 
-A base comum já compila e possui um fluxo navegável de integração:
+O jogador controla o Carlão pelo campus da FEB e pode desafiar seis
+professores. Cada professor possui nível, atributos e quatro golpes próprios.
+A partida termina quando todos forem vencidos.
 
-`Menu → Mapa provisório → Batalha provisória → Vitória/Derrota`
+Fluxo principal:
 
-Mapa e batalha são esqueletos com botões de simulação. Cada integrante pode
-abrir sua branch e trabalhar apenas na parte do próprio módulo.
+`Menu → Mapa → Batalha → Recompensa/Resultado → Mapa → Conclusão`
 
-## Divisão do trabalho
+Na primeira vitória contra cada professor, o jogador escolhe um dos golpes
+dele para aprender. O golpe chega no nível 1 e pode ser equipado ou melhorado
+na tela de habilidades.
 
-| Parte | Responsável | O que é |
-|---|---|---|
-| Base de Dados e POO | Daniel | Classes `Jogador`, `Professor`, `Boss` (atributos e métodos atacar/defender/fugir) |
-| Mapa e Movimentação | Rossi | Cenário da facul em Swing/AWT, boneco andando com o teclado, colisão com professores |
-| Sistema de Batalha | Silva | Tela de combate (jogador de um lado, professor do outro), barra de vida, botões de ação |
-| Menus e Integração | Adão | Tela inicial, tela de vitória/derrota, transição entre o mapa e a batalha |
+## Controles
+
+- `W`, `A`, `S` e `D`: movimentar o Carlão;
+- `E`: desafiar o professor que está próximo;
+- `Tab`: abrir e fechar a tela de habilidades;
+- mouse: escolher ações, golpes e melhorias.
+
+Durante a batalha, a cura pode ser usada no máximo três vezes, ocupa um turno
+e não pode ser usada com a vida cheia. Somente o quarto espaço aceita um golpe
+de cura. A defesa reduz o dano e possui chance de bloqueio total.
 
 ## Estrutura de pastas
 
-```
+```text
 src/
-├── nucleo/          (Main, janela, menu e tela final — Adão)
-├── mapa/            (mapa e movimentação — Rossi)
-├── batalha/         (tela e resultado da batalha — Silva)
-└── personagens/     (personagens e banco de professores — Daniel)
+├── nucleo/          janela, menu, resultados, recompensas e habilidades
+├── mapa/            mapa, movimentação, câmera e colisões
+├── batalha/         tela e regras do combate
+├── personagens/     jogador, professores, ataques e atributos
+└── util/            funções auxiliares para tratamento de imagens
 
 assets/
-└── images/          (sprites usados pelo jogo)
+└── images/          mapa e sprites usados durante o jogo
 
 docs/
-└── refs/            (fotos e folhas de sprites de referência)
+└── refs/            imagens originais usadas como referência
 ```
 
-Existem somente quatro pacotes, um para cada parte do grupo. Assim os arquivos
-ficam organizados sem criar uma estrutura desnecessariamente complexa.
+O projeto usa somente recursos da biblioteca padrão do Java, principalmente
+Swing e AWT. Não é necessário instalar bibliotecas externas.
 
 ## Compilar e executar
 
-Requisito: JDK 8 ou mais recente. No PowerShell, a partir da raiz do projeto:
+O bytecode do projeto tem como alvo o Java 8. Com um JDK 9 ou mais recente, no
+PowerShell, execute a partir da raiz do projeto:
 
 ```powershell
-$fontes = Get-ChildItem src -Recurse -Filter *.java | Select-Object -ExpandProperty FullName
-javac -encoding UTF-8 -d bin $fontes
+$fontes = Get-ChildItem src -Recurse -Filter *.java |
+    Select-Object -ExpandProperty FullName
+javac --release 8 -encoding UTF-8 -d bin $fontes
 java -cp bin nucleo.Main
 ```
 
-## Branches de trabalho
-
-Cada pessoa parte da `master` atualizada:
+Caso a compilação seja feita com o próprio JDK 8, troque a linha do `javac`
+por:
 
 ```powershell
-git switch master
-git pull origin master
-git switch -c daniel/poo       # Daniel
-git switch -c rossi/mapa       # Rossi
-git switch -c silva/batalha    # Silva
-git switch -c adao/menus       # Adão
+javac -source 8 -target 8 -encoding UTF-8 -d bin $fontes
 ```
 
-Execute somente o último comando correspondente à sua branch. Consulte
-[`CONTRIBUTING.md`](CONTRIBUTING.md) antes do primeiro commit.
+## Regras de progressão
+
+- os golpes começam no nível 1 e chegam ao nível 4;
+- cada nível acrescenta 2 pontos ao poder do golpe;
+- golpes mais fortes custam mais pontos nos níveis avançados;
+- é possível remover níveis e recuperar o custo da última melhoria;
+- os indicadores de nível no mapa orientam a ordem dos desafios, mas não
+  bloqueiam nenhuma batalha;
+- o progresso é reiniciado quando uma nova partida é iniciada.
+
+Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para o padrão de branches e commits.

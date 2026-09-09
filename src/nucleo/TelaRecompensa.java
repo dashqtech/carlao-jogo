@@ -78,7 +78,7 @@ public class TelaRecompensa extends JPanel {
         titulo.setText("VITÓRIA CONTRA " + professor.getNome().toUpperCase());
         instrucao.setText(
                 "PROFESSOR NÍVEL " + professor.getNivel()
-                + " - O GOLPE ESCOLHIDO COMEÇA NO NÍVEL 1");
+                + " - VERDE = CURA (SOMENTE SLOT 4)");
         montarAtaques();
     }
 
@@ -90,16 +90,25 @@ public class TelaRecompensa extends JPanel {
         for (int indice = 0; indice < ataques.length; indice++) {
             Ataque ataque = ataques[indice];
             Ataque recompensa = ataque.copiarNoNivelInicial();
-            String tipo = recompensa.isCura() ? "CURA" : "PODER";
+            String tipo = recompensa.isCura()
+                    ? "<font color='#8ee6a5'><b>HABILIDADE DE CURA</b></font>"
+                    : "<b>GOLPE DE ATAQUE</b>";
+            String efeito = recompensa.isCura() ? "RECUPERA" : "PODER";
+            String avisoCura = recompensa.isCura()
+                    ? "<br>SÓ PODE SER EQUIPADA NO SLOT 4"
+                    : "";
             JRadioButton opcao = new JRadioButton(
                     "<html><div style='padding:8px'><b>"
                     + ataque.getNome().toUpperCase() + "</b><br><br>"
-                    + "CARLÃO RECEBE NO NÍVEL 1<br>"
-                    + tipo + ": " + recompensa.getDano()
+                    + tipo + "<br>CARLÃO RECEBE NO NÍVEL 1<br>"
+                    + efeito + ": " + recompensa.getDano()
+                    + avisoCura
                     + "</div></html>");
             opcao.setFont(new Font("Monospaced", Font.BOLD, 15));
             opcao.setForeground(TEXTO);
-            opcao.setBackground(new Color(47, 24, 30));
+            opcao.setBackground(recompensa.isCura()
+                    ? new Color(25, 62, 45)
+                    : new Color(47, 24, 30));
             opcao.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(BORDA, 2),
                     BorderFactory.createEmptyBorder(18, 20, 18, 20)));
@@ -132,13 +141,19 @@ public class TelaRecompensa extends JPanel {
             JRadioButton opcao =
                     (JRadioButton) painelAtaques.getComponent(indice);
             if (opcao.isSelected()) {
-                opcao.setBackground(new Color(111, 45, 36));
+                opcao.setBackground(
+                        professor.getAtaque(indice).isCura()
+                        ? new Color(31, 112, 73)
+                        : new Color(111, 45, 36));
                 opcao.setBorder(BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(
                                 new Color(255, 205, 92), 4),
                         BorderFactory.createEmptyBorder(16, 18, 16, 18)));
             } else {
-                opcao.setBackground(new Color(47, 24, 30));
+                opcao.setBackground(
+                        professor.getAtaque(indice).isCura()
+                        ? new Color(25, 62, 45)
+                        : new Color(47, 24, 30));
                 opcao.setBorder(BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(BORDA, 2),
                         BorderFactory.createEmptyBorder(18, 20, 18, 20)));
@@ -167,11 +182,18 @@ public class TelaRecompensa extends JPanel {
 
     private void oferecerEquipar(Ataque aprendido) {
         Ataque[] equipados = jogador.getAtaques();
-        String[] opcoes = new String[equipados.length + 1];
-        for (int indice = 0; indice < equipados.length; indice++) {
-            opcoes[indice] = "Trocar " + equipados[indice].getNome();
+        int quantidadeSlots = aprendido.isCura() ? 1 : 3;
+        String[] opcoes = new String[quantidadeSlots + 1];
+        if (aprendido.isCura()) {
+            opcoes[0] = "Trocar a cura do slot 4: "
+                    + equipados[3].getNome();
+        } else {
+            for (int indice = 0; indice < quantidadeSlots; indice++) {
+                opcoes[indice] = "Trocar ataque do slot " + (indice + 1)
+                        + ": " + equipados[indice].getNome();
+            }
         }
-        opcoes[equipados.length] = "Guardar para depois";
+        opcoes[quantidadeSlots] = "Guardar para depois";
 
         int escolha = JOptionPane.showOptionDialog(
                 this,
@@ -181,10 +203,11 @@ public class TelaRecompensa extends JPanel {
                 JOptionPane.QUESTION_MESSAGE,
                 null,
                 opcoes,
-                opcoes[equipados.length]);
+                opcoes[quantidadeSlots]);
 
-        if (escolha >= 0 && escolha < equipados.length) {
-            jogador.equiparAtaque(aprendido, escolha);
+        if (escolha >= 0 && escolha < quantidadeSlots) {
+            int slot = aprendido.isCura() ? 3 : escolha;
+            jogador.equiparAtaque(aprendido, slot);
         }
     }
 

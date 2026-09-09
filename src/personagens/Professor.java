@@ -5,16 +5,18 @@ import java.util.Random;
 // Professor usado como inimigo
 public class Professor extends Personagem {
 
+    private static final Random SORTEIO = new Random();
+
     private int nivel;
     private String caminhoImagem;
     private Ataque[] ataques;
 
     public Professor(String nome, int vidaMaxima, int ataque, int defesa) {
         this(nome, vidaMaxima, ataque, defesa, "", new Ataque[] {
-            new Ataque("Ataque comum", 3, ""),
-            new Ataque("Ataque forte", 6, ""),
-            new Ataque("Ataque rápido", 4, ""),
-            new Ataque("Ataque especial", 7, "")
+            new Ataque("Ataque comum", 3),
+            new Ataque("Ataque forte", 6),
+            new Ataque("Ataque rápido", 4),
+            new Ataque("Ataque especial", 7)
         });
     }
 
@@ -23,8 +25,8 @@ public class Professor extends Personagem {
         this(nome, vidaMaxima, ataque, defesa, "", new Ataque[] {
             ataque1,
             ataque2,
-            new Ataque("Ataque rápido", 4, ""),
-            new Ataque("Ataque especial", 7, "")
+            new Ataque("Ataque rápido", 4),
+            new Ataque("Ataque especial", 7)
         });
     }
 
@@ -71,8 +73,7 @@ public class Professor extends Personagem {
     }
 
     public Ataque sortearAtaque() {
-        Random sorteio = new Random();
-        return ataques[sorteio.nextInt(ataques.length)];
+        return ataques[SORTEIO.nextInt(ataques.length)];
     }
 
     public Ataque sortearAtaque(boolean permitirCura) {
@@ -91,7 +92,7 @@ public class Professor extends Personagem {
             return sortearAtaque();
         }
 
-        int escolhido = new Random().nextInt(quantidadeSemCura);
+        int escolhido = SORTEIO.nextInt(quantidadeSemCura);
         for (Ataque ataque : ataques) {
             if (!ataque.isCura()) {
                 if (escolhido == 0) {
@@ -101,6 +102,18 @@ public class Professor extends Personagem {
             }
         }
         return ataques[0];
+    }
+
+    public boolean deveDefender() {
+        if (estaDefendendo()) {
+            return false;
+        }
+
+        int chance = 20;
+        if (getVida() * 2 <= getVidaMaxima()) {
+            chance = 35;
+        }
+        return SORTEIO.nextInt(100) < chance;
     }
 
     @Override

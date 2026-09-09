@@ -9,19 +9,17 @@ public class Ataque {
     private int danoInicial;
     private int dano;
     private int nivel;
-    private String caminhoImagem;
     private boolean cura;
 
-    public Ataque(String nome, int dano, String caminhoImagem) {
-        this(nome, dano, caminhoImagem, false);
+    public Ataque(String nome, int dano) {
+        this(nome, dano, false);
     }
 
-    public Ataque(String nome, int dano, String caminhoImagem, boolean cura) {
+    public Ataque(String nome, int dano, boolean cura) {
         this.nome = nome;
         this.danoInicial = dano;
         this.dano = dano;
         this.nivel = 1;
-        this.caminhoImagem = caminhoImagem;
         this.cura = cura;
     }
 
@@ -41,16 +39,12 @@ public class Ataque {
         return AUMENTO_POR_NIVEL;
     }
 
-    public String getCaminhoImagem() {
-        return caminhoImagem;
-    }
-
     public boolean isCura() {
         return cura;
     }
 
     public Ataque copiarNoNivelInicial() {
-        return new Ataque(nome, danoInicial, caminhoImagem, cura);
+        return new Ataque(nome, danoInicial, cura);
     }
 
     public String getCategoriaForca() {

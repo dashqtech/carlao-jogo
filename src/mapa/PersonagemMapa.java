@@ -1,7 +1,6 @@
 package mapa;
 
 import java.awt.Graphics2D;
-import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.imageio.ImageIO;
@@ -10,40 +9,56 @@ import util.ImagemUtil;
 public class PersonagemMapa {
     private int x;
     private int y;
-    private BufferedImage[][] quadros;
+    private final BufferedImage[][] quadros = new BufferedImage[4][4];
     private int frame=0;
     private int direcao=0;
     private long ultAnimacao;
+    private final int[][][] recortes = {
+        {
+            {64, 71, 118, 201},
+            {221, 71, 118, 201},
+            {387, 71, 117, 201},
+            {552, 71, 117, 201}
+        },
+        {
+            {71, 283, 114, 205},
+            {227, 283, 116, 205},
+            {390, 283, 114, 205},
+            {552, 283, 115, 205}
+        },
+        {
+            {67, 501, 109, 195},
+            {227, 501, 110, 193},
+            {387, 501, 109, 193},
+            {553, 503, 108, 193}
+        },
+        {
+            {67, 717, 109, 195},
+            {229, 717, 107, 193},
+            {400, 717, 104, 195},
+            {558, 721, 107, 190}
+        }
+    };
 
     public PersonagemMapa(String arquivo, int x, int y){
         this.x=x;
         this.y=y;
         try{
-            BufferedImage spriteSheet = ImageIO.read(new File(arquivo));
-            carregarQuadros(spriteSheet);
+            BufferedImage folhaSprites = ImageIO.read(new File(arquivo));
+            prepararQuadros(folhaSprites);
         }catch(Exception e){
             e.printStackTrace();
         }
     }
 
-    private void carregarQuadros(BufferedImage spriteSheet) {
-        quadros = new BufferedImage[4][4];
-        int larguraCelula = spriteSheet.getWidth() / 4;
-        int alturaCelula = spriteSheet.getHeight() / 4;
-        for (int linha = 0; linha < 4; linha++) {
-            for (int coluna = 0; coluna < 4; coluna++) {
-                int xCelula = coluna * larguraCelula;
-                int yCelula = linha * alturaCelula;
-                int largura = coluna == 3
-                        ? spriteSheet.getWidth() - xCelula
-                        : larguraCelula;
-                int altura = linha == 3
-                        ? spriteSheet.getHeight() - yCelula
-                        : alturaCelula;
-                BufferedImage celula = spriteSheet.getSubimage(
-                        xCelula, yCelula, largura, altura);
+    private void prepararQuadros(BufferedImage folhaSprites) {
+        for (int linha = 0; linha < recortes.length; linha++) {
+            for (int coluna = 0; coluna < recortes[linha].length; coluna++) {
+                int[] recorte = recortes[linha][coluna];
+                BufferedImage imagem = folhaSprites.getSubimage(
+                        recorte[0], recorte[1], recorte[2], recorte[3]);
                 quadros[linha][coluna] =
-                        ImagemUtil.recortarMaiorComponente(celula);
+                        ImagemUtil.recortarMaiorComponente(imagem);
             }
         }
     }
@@ -71,23 +86,18 @@ public class PersonagemMapa {
     }
 
     public void desenhar(Graphics2D g2, int cameraX, int cameraY){
-        if (quadros == null) {
+        BufferedImage imagem = quadros[direcao][frame];
+        if (imagem == null) {
             return;
         }
-        BufferedImage imagem = quadros[direcao][frame];
-        double escala = Math.min(
-                52.0 / imagem.getWidth(),
-                92.0 / imagem.getHeight());
-        int largura = (int) Math.round(imagem.getWidth() * escala);
-        int altura = (int) Math.round(imagem.getHeight() * escala);
-        int xTela = x - cameraX + (52 - largura) / 2;
-        int yTela = y - cameraY + 92 - altura;
+        int xTela = x - cameraX;
+        int yTela = y - cameraY;
         g2.drawImage(
                 imagem,
                 xTela,
                 yTela,
-                largura,
-                altura,
+                52,
+                92,
                 null
         );
     }

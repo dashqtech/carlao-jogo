@@ -7,6 +7,7 @@ public abstract class Personagem {
 
     private static final int CHANCE_BONUS_ATAQUE = 20;
     private static final int PORCENTAGEM_BONUS_ATAQUE = 25;
+    private static final int CHANCE_BLOQUEIO_TOTAL = 25;
     private static final Random SORTEIO = new Random();
 
     private String nome;
@@ -15,6 +16,7 @@ public abstract class Personagem {
     private int ataque;
     private int defesa;
     private boolean defendendo;
+    private boolean ultimoBloqueioTotal;
     private int ultimoDanoBase;
     private int ultimoBonusAtaque;
 
@@ -25,6 +27,7 @@ public abstract class Personagem {
         this.ataque = ataque;
         this.defesa = defesa;
         this.defendendo = false;
+        this.ultimoBloqueioTotal = false;
     }
 
     public String getNome() {
@@ -57,6 +60,10 @@ public abstract class Personagem {
 
     public boolean estaDefendendo() {
         return defendendo;
+    }
+
+    public boolean bloqueouUltimoAtaque() {
+        return ultimoBloqueioTotal;
     }
 
     public boolean estaVivo() {
@@ -98,6 +105,10 @@ public abstract class Personagem {
         return CHANCE_BONUS_ATAQUE;
     }
 
+    public static int getChanceBloqueioTotal() {
+        return CHANCE_BLOQUEIO_TOTAL;
+    }
+
     private int aplicarAtaque(int danoBase, Personagem alvo) {
         ultimoDanoBase = danoBase;
         ultimoBonusAtaque = 0;
@@ -108,8 +119,7 @@ public abstract class Personagem {
                             * PORCENTAGEM_BONUS_ATAQUE / 100.0));
         }
         int danoTotal = ultimoDanoBase + ultimoBonusAtaque;
-        alvo.receberDano(danoTotal);
-        return danoTotal;
+        return alvo.receberDano(danoTotal);
     }
 
     // Ativa a defesa até receber o próximo ataque
@@ -120,13 +130,22 @@ public abstract class Personagem {
     // Cada tipo de personagem decide se pode fugir
     public abstract boolean fugir();
 
-    public void receberDano(int dano) {
+    public int receberDano(int dano) {
+        ultimoBloqueioTotal = false;
+        if (defendendo && SORTEIO.nextInt(100) < CHANCE_BLOQUEIO_TOTAL) {
+            defendendo = false;
+            ultimoBloqueioTotal = true;
+            return 0;
+        }
+
+        int vidaAnterior = vida;
         vida = vida - dano;
         if (vida < 0) {
             vida = 0;
         }
         // A defesa volta ao normal depois do ataque
         defendendo = false;
+        return vidaAnterior - vida;
     }
 
     public void recuperarVida(int quantidade) {
@@ -140,5 +159,6 @@ public abstract class Personagem {
     public void restaurarVida() {
         vida = vidaMaxima;
         defendendo = false;
+        ultimoBloqueioTotal = false;
     }
 }

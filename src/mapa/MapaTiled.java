@@ -32,7 +32,7 @@ import personagens.Jogador;
 import personagens.Professor;
 
 public class MapaTiled {
-    private static final int ALTURA_PROFESSOR_MAPA = 118;
+    private static final int ALTURA_PROFESSOR_MAPA = 150;
 
     private final List<TilesetInfo> tilesets =new ArrayList<>();
     private final List<Shape> colisoes =new ArrayList<>();
@@ -100,8 +100,7 @@ public class MapaTiled {
 
     }
 
-    //tilesets
-
+    // Carrega as imagens usadas nas camadas do mapa.
     private void carregarTilesets(Element mapa)
         throws Exception {
         NodeList lista =mapa.getElementsByTagName("tileset");
@@ -129,47 +128,12 @@ public class MapaTiled {
             if (!caminhoImagem.toFile().exists()) {
                 throw new IllegalStateException("Imagem nao encontrada: "+ caminhoImagem+ "\nsource no TMX: "+ source);
             }
-            Path caminhoFolha = caminhoFolhaProfessor(source);
-            if (caminhoFolha != null && caminhoFolha.toFile().exists()) {
-                BufferedImage folha = ImageIO.read(caminhoFolha.toFile());
-                info.image = recortarSpriteFrontal(folha);
-            } else {
-                info.image =ImageIO.read(caminhoImagem.toFile());
-            }
+            info.image =ImageIO.read(caminhoImagem.toFile());
             tilesets.add(info);
         }
         tilesets.sort(
                 Comparator.comparingInt(t -> t.firstGid)
         );
-    }
-
-    private Path caminhoFolhaProfessor(String source) {
-        String caminho;
-
-        switch (source) {
-            case "Adobe Express - file (1).png":
-                caminho = "docs/refs/personagens/clayton/clayton1sprites.png";
-                break;
-            case "Adobe Express - file (2).png":
-                caminho = "docs/refs/personagens/herculão/hercules sprites.png";
-                break;
-            case "Adobe Express - file (3).png":
-                caminho = "docs/refs/personagens/papa/papa sprites.png";
-                break;
-            case "Adobe Express - file (4).png":
-                caminho = "docs/refs/personagens/perea/perea sprites.png";
-                break;
-            case "Adobe Express - file (5).png":
-                caminho = "docs/refs/personagens/paiola/paiola sprites.png";
-                break;
-            case "Adobe Express - file (6).png":
-                caminho = "docs/refs/personagens/andrea/andrea sprites.png";
-                break;
-            default:
-                return null;
-        }
-
-        return Paths.get(caminho).toAbsolutePath().normalize();
     }
 
     private String nomeProfessorPorSource(String source) {
@@ -191,62 +155,7 @@ public class MapaTiled {
         }
     }
 
-    private BufferedImage recortarSpriteFrontal(BufferedImage folha) {
-        int larguraAnimacao = folha.getWidth() > folha.getHeight()
-                ? folha.getWidth() / 2
-                : folha.getWidth();
-        int larguraCelula = larguraAnimacao / 4;
-        int alturaCelula = folha.getHeight() / 4;
-        int inicioY = alturaCelula;
-
-        int menorX = larguraCelula;
-        int menorY = inicioY + alturaCelula;
-        int maiorX = -1;
-        int maiorY = -1;
-
-        for (int y = inicioY; y < inicioY + alturaCelula; y++) {
-            for (int x = 0; x < larguraCelula; x++) {
-                int alpha = folha.getRGB(x, y) >>> 24;
-                if (alpha > 10) {
-                    menorX = Math.min(menorX, x);
-                    menorY = Math.min(menorY, y);
-                    maiorX = Math.max(maiorX, x);
-                    maiorY = Math.max(maiorY, y);
-                }
-            }
-        }
-
-        if (maiorX < menorX || maiorY < menorY) {
-            throw new IllegalStateException("Quadro frontal não encontrado na folha");
-        }
-
-        int margem = 2;
-        menorX = Math.max(0, menorX - margem);
-        menorY = Math.max(inicioY, menorY - margem);
-        maiorX = Math.min(larguraCelula - 1, maiorX + margem);
-        maiorY = Math.min(inicioY + alturaCelula - 1, maiorY + margem);
-
-        int largura = maiorX - menorX + 1;
-        int altura = maiorY - menorY + 1;
-        BufferedImage sprite = new BufferedImage(
-                largura, altura, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D grafico = sprite.createGraphics();
-        grafico.drawImage(
-                folha,
-                0,
-                0,
-                largura,
-                altura,
-                menorX,
-                menorY,
-                maiorX + 1,
-                maiorY + 1,
-                null);
-        grafico.dispose();
-        return sprite;
-    }
-
-//camadas malucas demonio n acaba
+    // Desenha uma camada do Tiled por vez.
     private void desenharCamada(Element layer,Graphics2D g2) {
         if (layer.hasAttribute("visible")&& layer.getAttribute("visible").equals("0")) {
             return;
@@ -298,7 +207,7 @@ public class MapaTiled {
 
     private void desenharTile(Graphics2D g2,TilesetInfo ts,int gid,int x,int y) {
         int localId =gid - ts.firstGid;
-        // sprites individuais --professores
+        // Os professores usam uma imagem inteira, não uma parte do tileset.
 
         if (ts.tileCount == 1&& ts.columns == 1) {
             int larguraOriginal = ts.image.getWidth();
@@ -327,7 +236,7 @@ public class MapaTiled {
                     null);
             return;
         }
-        // tileset normal 32x32
+        // Tiles comuns de 32 por 32 pixels.
         int colunaTile =localId% ts.columns;
         int linhaTile =localId/ ts.columns;
         int sx1 =ts.margin + colunaTile* (ts.tileWidth + ts.spacing);
@@ -359,22 +268,13 @@ public class MapaTiled {
 
         for (int i = 0;i < objetos.getLength();i++) {
             Element objeto=(Element) objetos.item(i);
-            // telhados e arvores
+            // Prédios, árvores e limites bloqueiam a passagem.
             if (nomeGrupo.equals("telhados e arvores")||nomeGrupo.equals("limite")||nomeGrupo.equals("colisoes")) {
                 Shape forma=criarForma(objeto);
                 if (forma != null) {
                     colisoes.add(forma );
                 }
             }
-
-            // Camada de Objetos 1
-            //
-            // Andrea
-            // Paiola
-            // Papa
-            // Clayton
-            // Perea
-            // Hercules
 
             if (nomeGrupo.equals("camada de objetos 1")||nomeGrupo.equals("professores")) {
                 Shape forma =criarForma(objeto);
@@ -393,8 +293,7 @@ public class MapaTiled {
     }
 
 
-    // forma dos hitbox
-
+    // Cria as áreas de colisão desenhadas no Tiled.
     private Shape criarForma(Element objeto) {
         double x =decimal(objeto, "x",0);
         double y =decimal(objeto,"y",0);
@@ -435,8 +334,6 @@ public class MapaTiled {
         return forma;
     }
 
-//hitboxes de colisao
-
     public boolean colide(Rectangle2D hitbox) {
         for (Shape colisao :colisoes) {
             if (colisao.intersects(hitbox)) {
@@ -445,8 +342,6 @@ public class MapaTiled {
         }
         return false;
     }
-
-    // professor tb vai ter hitbox pq quero e boa
 
     public boolean colideProfessor(Rectangle2D hitbox) {
         for (TriggerProfessor professor :
@@ -459,8 +354,6 @@ public class MapaTiled {
         return false;
     }
 
-
-    // interação teste
 
     public TriggerProfessor procurarProfessor(
             Rectangle2D areaInteracao) {
@@ -484,11 +377,13 @@ public class MapaTiled {
         g2.setRenderingHint(
                 RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
+        g2.setFont(new Font(Font.MONOSPACED, Font.BOLD, 11));
 
         for (ProfessorVisual professor : professoresVisuais) {
             boolean vencido = jogador.venceuProfessor(professor.nome);
-            String texto = vencido ? "VENCIDO" : "NV. " + professor.nivel;
+            String texto = vencido
+                    ? "VENCIDO"
+                    : "NÍVEL " + professor.nivel;
             FontMetrics metricas = g2.getFontMetrics();
             int espacoIcone = vencido ? 30 : 20;
             int largura = metricas.stringWidth(texto) + espacoIcone;
@@ -496,15 +391,17 @@ public class MapaTiled {
             int x = professor.x + (professor.largura - largura) / 2;
             int y = professor.y - altura - 8;
 
-            Color cor = vencido
-                    ? new Color(27, 155, 91)
+            Color destaque = vencido
+                    ? new Color(61, 190, 111)
                     : corDoNivel(professor.nivel);
-            g2.setColor(new Color(0, 0, 0, 130));
-            g2.fillRoundRect(x + 2, y + 3, largura, altura, 12, 12);
-            g2.setColor(new Color(
-                    cor.getRed(), cor.getGreen(), cor.getBlue(), 235));
-            g2.fillRoundRect(x, y, largura, altura, 12, 12);
-            g2.setColor(Color.WHITE);
+            g2.setColor(new Color(24, 14, 22, 190));
+            g2.fillRect(x + 3, y + 4, largura, altura);
+            g2.setColor(new Color(47, 24, 30, 240));
+            g2.fillRect(x, y, largura, altura);
+            g2.setColor(destaque);
+            g2.fillRect(x, y, largura, 3);
+            g2.drawRect(x, y, largura - 1, altura - 1);
+            g2.setColor(new Color(255, 238, 190));
             if (vencido) {
                 g2.setStroke(new BasicStroke(
                         2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -533,7 +430,7 @@ public class MapaTiled {
         return new Color(155, 40, 49);
     }
 
-    // aperta h pra testar o hitbox
+    // H mostra as áreas de colisão para ajudar nos testes.
     public void desenharDebug(Graphics2D g2,int cameraX,int cameraY) {
         AffineTransform transformAnterior=g2.getTransform();
         Stroke strokeAnterior=g2.getStroke();
@@ -541,11 +438,11 @@ public class MapaTiled {
         g2.setStroke(new BasicStroke(2f));
 
 
-        // vermelho = colisões
+        // Vermelho: prédios e árvores.
         g2.setColor(new Color( 255, 0,0,90));
         for (Shape colisao :colisoes) {g2.fill(colisao);g2.draw(colisao);
         }
-        // azul = professores
+        // Azul: área ocupada pelos professores.
         g2.setColor(new Color(0,100,255,90)
         );
         for (TriggerProfessor professor :professores) {
@@ -664,4 +561,5 @@ public class MapaTiled {
             this.nivel = nivel;
         }
     }
+
 }

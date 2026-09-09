@@ -8,7 +8,10 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Image;
+import java.awt.KeyEventDispatcher;
+import java.awt.KeyboardFocusManager;
 import java.awt.RenderingHints;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -35,15 +38,17 @@ public class TelaHabilidades extends JPanel {
     private static final Color BORDA = new Color(247, 185, 65);
     private static final Color TEXTO = new Color(255, 238, 190);
     private static final Color BOTAO = new Color(143, 48, 42);
+    private static final Color BOTAO_CURA = new Color(42, 112, 72);
 
     private final JanelaDoJogo janela;
     private final BufferedImage imagemFundo;
     private final JLabel labelPontos;
     private final JLabel labelDetalhes;
-    private final DefaultListModel<String> modeloEquipados;
     private final DefaultListModel<String> modeloAprendidos;
-    private final JList<String> listaEquipados;
     private final JList<String> listaAprendidos;
+    private final JButton[] botoesSlots;
+    private final KeyEventDispatcher atalhoTab;
+    private boolean atalhoTabRegistrado;
     private Jogador jogador;
 
     public TelaHabilidades(JanelaDoJogo janela) {
@@ -60,52 +65,75 @@ public class TelaHabilidades extends JPanel {
         labelPontos = criarLabel(
                 "PONTOS DE MELHORIA: 0", 16, Font.BOLD, BORDA);
         JLabel instrucao = criarLabel(
-                "ESCOLHA O GOLPE À ESQUERDA; O SLOT À DIREITA É PARA EQUIPAR",
+                "1. SELECIONE UM GOLPE   2. MELHORE OU CLIQUE EM UM SLOT   TAB: VOLTAR",
                 13, Font.BOLD, new Color(230, 205, 164));
         cabecalho.add(titulo);
         cabecalho.add(labelPontos);
         cabecalho.add(instrucao);
         add(cabecalho, BorderLayout.NORTH);
 
-        modeloEquipados = new DefaultListModel<>();
         modeloAprendidos = new DefaultListModel<>();
-        listaEquipados = criarLista(modeloEquipados);
         listaAprendidos = criarLista(modeloAprendidos);
+        botoesSlots = new JButton[4];
 
-        JPanel listas = new JPanel(new GridLayout(1, 2, 18, 0));
-        listas.setBackground(FUNDO_PAINEL);
-        listas.setBorder(BorderFactory.createLineBorder(BORDA, 3));
-        listas.add(criarPainelLista(
-                "1. GOLPES APRENDIDOS - SELECIONE AQUI",
-                listaAprendidos));
-        listas.add(criarPainelLista(
-                "2. SLOTS EQUIPADOS - ESCOLHA O DESTINO",
-                listaEquipados));
-        add(listas, BorderLayout.CENTER);
+        JPanel centro = new JPanel(new GridLayout(1, 2, 18, 0));
+        centro.setOpaque(false);
+        centro.add(criarPainelLista("GOLPES APRENDIDOS", listaAprendidos));
 
-        JPanel rodape = criarPainel();
-        rodape.setLayout(new BorderLayout(12, 12));
+        JPanel painelDetalhes = criarPainel();
+        painelDetalhes.setLayout(new BorderLayout(12, 12));
+        painelDetalhes.add(criarLabel(
+                "GOLPE SELECIONADO", 17, Font.BOLD, BORDA),
+                BorderLayout.NORTH);
         labelDetalhes = criarLabel(
                 "SELECIONE UM GOLPE PARA VER OS DETALHES",
-                14, Font.BOLD, TEXTO);
-        labelDetalhes.setPreferredSize(new Dimension(900, 58));
-        rodape.add(labelDetalhes, BorderLayout.NORTH);
+                16, Font.BOLD, TEXTO);
+        labelDetalhes.setOpaque(true);
+        labelDetalhes.setBackground(new Color(35, 22, 28));
+        labelDetalhes.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(62, 38, 43), 2),
+                BorderFactory.createEmptyBorder(18, 18, 18, 18)));
+        painelDetalhes.add(labelDetalhes, BorderLayout.CENTER);
 
-        JPanel botoes = new JPanel(new GridLayout(1, 4, 12, 0));
-        botoes.setOpaque(false);
-        JButton equipar = criarBotao("EQUIPAR / TROCAR");
-        equipar.addActionListener(evento -> equiparSelecionado());
+        JPanel botoesEvolucao = new JPanel(new GridLayout(1, 2, 12, 0));
+        botoesEvolucao.setOpaque(false);
         JButton melhorar = criarBotao("MELHORAR");
         melhorar.addActionListener(evento -> melhorarSelecionado());
         JButton removerNivel = criarBotao("REMOVER NÍVEL");
         removerNivel.addActionListener(evento -> removerNivelSelecionado());
-        JButton voltar = criarBotao("VOLTAR AO MAPA");
+        botoesEvolucao.add(melhorar);
+        botoesEvolucao.add(removerNivel);
+        painelDetalhes.add(botoesEvolucao, BorderLayout.SOUTH);
+        centro.add(painelDetalhes);
+        add(centro, BorderLayout.CENTER);
+
+        JPanel rodape = criarPainel();
+        rodape.setLayout(new BorderLayout(12, 10));
+        rodape.add(criarLabel(
+                "SLOTS 1 A 3: ATAQUES  |  SLOT 4: SOMENTE CURA",
+                15, Font.BOLD, BORDA), BorderLayout.NORTH);
+
+        JPanel linhaSlots = new JPanel(new BorderLayout(12, 0));
+        linhaSlots.setOpaque(false);
+        JPanel slots = new JPanel(new GridLayout(1, 4, 10, 0));
+        slots.setOpaque(false);
+        for (int indice = 0; indice < botoesSlots.length; indice++) {
+            final int espaco = indice;
+            botoesSlots[indice] = criarBotao("SLOT " + (indice + 1));
+            if (indice == botoesSlots.length - 1) {
+                botoesSlots[indice].setBackground(BOTAO_CURA);
+            }
+            botoesSlots[indice].addActionListener(
+                    evento -> equiparNoSlot(espaco));
+            slots.add(botoesSlots[indice]);
+        }
+        linhaSlots.add(slots, BorderLayout.CENTER);
+
+        JButton voltar = criarBotao("VOLTAR [TAB]");
+        voltar.setPreferredSize(new Dimension(180, 56));
         voltar.addActionListener(evento -> janela.fecharHabilidades());
-        botoes.add(equipar);
-        botoes.add(melhorar);
-        botoes.add(removerNivel);
-        botoes.add(voltar);
-        rodape.add(botoes, BorderLayout.SOUTH);
+        linhaSlots.add(voltar, BorderLayout.EAST);
+        rodape.add(linhaSlots, BorderLayout.CENTER);
         add(rodape, BorderLayout.SOUTH);
 
         listaAprendidos.addListSelectionListener(evento -> {
@@ -115,8 +143,36 @@ public class TelaHabilidades extends JPanel {
         });
         listaAprendidos.setToolTipText(
                 "Golpe selecionado para melhorar, remover nível ou equipar");
-        listaEquipados.setToolTipText(
-                "Slot que receberá o golpe escolhido à esquerda");
+
+        atalhoTab = evento -> {
+            if (isShowing()
+                    && evento.getID() == KeyEvent.KEY_PRESSED
+                    && evento.getKeyCode() == KeyEvent.VK_TAB) {
+                janela.fecharHabilidades();
+                return true;
+            }
+            return false;
+        };
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        if (!atalhoTabRegistrado) {
+            KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                    .addKeyEventDispatcher(atalhoTab);
+            atalhoTabRegistrado = true;
+        }
+    }
+
+    @Override
+    public void removeNotify() {
+        if (atalhoTabRegistrado) {
+            KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                    .removeKeyEventDispatcher(atalhoTab);
+            atalhoTabRegistrado = false;
+        }
+        super.removeNotify();
     }
 
     public void preparar(Jogador jogador) {
@@ -125,37 +181,71 @@ public class TelaHabilidades extends JPanel {
         if (!modeloAprendidos.isEmpty()) {
             listaAprendidos.setSelectedIndex(0);
         }
-        listaEquipados.setSelectedIndex(0);
     }
 
     private void atualizarListas() {
-        modeloEquipados.clear();
-        Ataque[] equipados = jogador.getAtaques();
-        for (int indice = 0; indice < equipados.length; indice++) {
-            modeloEquipados.addElement(
-                    (indice + 1) + ". " + resumo(equipados[indice]));
-        }
-
         modeloAprendidos.clear();
         for (Ataque ataque : jogador.getAtaquesAprendidos()) {
-            modeloAprendidos.addElement(resumo(ataque));
+            int espaco = buscarSlot(ataque);
+            String equipado = espaco >= 0
+                    ? "  [SLOT " + (espaco + 1) + "]"
+                    : "";
+            modeloAprendidos.addElement(resumo(ataque) + equipado);
         }
+        atualizarBotoesSlots();
         labelPontos.setText("PONTOS DE MELHORIA: " + jogador.getPontos());
     }
 
-    private void equiparSelecionado() {
+    private void atualizarBotoesSlots() {
+        Ataque[] equipados = jogador.getAtaques();
+        for (int indice = 0; indice < botoesSlots.length; indice++) {
+            Ataque ataque = equipados[indice];
+            String nome = ataque.getNome();
+            if (nome.length() > 18) {
+                nome = nome.substring(0, 15) + "...";
+            }
+            String tituloSlot = indice == botoesSlots.length - 1
+                    ? "SLOT 4 - CURA"
+                    : "SLOT " + (indice + 1) + " - ATAQUE";
+            botoesSlots[indice].setText("<html><center>" + tituloSlot
+                    + "<br>" + nome + "</center></html>");
+            botoesSlots[indice].setBackground(
+                    indice == botoesSlots.length - 1
+                    ? BOTAO_CURA : BOTAO);
+        }
+    }
+
+    private int buscarSlot(Ataque ataque) {
+        Ataque[] equipados = jogador.getAtaques();
+        for (int indice = 0; indice < equipados.length; indice++) {
+            if (equipados[indice] == ataque) {
+                return indice;
+            }
+        }
+        return -1;
+    }
+
+    private void equiparNoSlot(int espaco) {
         int ataque = listaAprendidos.getSelectedIndex();
-        int espaco = listaEquipados.getSelectedIndex();
-        if (ataque < 0 || espaco < 0) {
+        if (ataque < 0) {
             JOptionPane.showMessageDialog(this,
-                    "Selecione um golpe aprendido e um espaço equipado.");
+                    "Selecione primeiro um golpe na lista.");
             return;
         }
 
-        jogador.equiparAtaque(ataque, espaco);
+        Ataque escolhido = jogador.getAtaquesAprendidos().get(ataque);
+        if (!jogador.equiparAtaque(ataque, espaco)) {
+            if (escolhido.isCura()) {
+                JOptionPane.showMessageDialog(this,
+                        "Habilidades de cura só podem ser equipadas no slot 4.");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "O slot 4 é reservado para cura. Use os slots 1, 2 ou 3.");
+            }
+            return;
+        }
         atualizarListas();
         listaAprendidos.setSelectedIndex(ataque);
-        listaEquipados.setSelectedIndex(espaco);
     }
 
     private void melhorarSelecionado() {
@@ -216,24 +306,38 @@ public class TelaHabilidades extends JPanel {
     }
 
     private void mostrarDetalhes(Ataque ataque) {
-        String tipo = ataque.isCura() ? "CURA" : "PODER";
+        String tipo = ataque.isCura()
+                ? "<font color='#79d89b'>HABILIDADE DE CURA</font>"
+                : "GOLPE DE ATAQUE";
         String custo = ataque.getNivel() >= 4
                 ? "NÍVEL MÁXIMO"
-                : "PRÓXIMO CUSTO: " + ataque.getCustoProximaMelhoria();
+                : "CUSTO PARA MELHORAR: "
+                        + ataque.getCustoProximaMelhoria() + " PONTO(S)";
+        int espaco = buscarSlot(ataque);
+        String equipado = espaco >= 0
+                ? "EQUIPADO NO SLOT " + (espaco + 1)
+                : "NÃO EQUIPADO";
         labelDetalhes.setText("<html><div style='text-align:center'>"
-                + ataque.getNome().toUpperCase()
-                + " &nbsp; | &nbsp; " + tipo + ": " + ataque.getDano()
-                + " &nbsp; | &nbsp; NÍVEL " + ataque.getNivel() + "/4<br>"
-                + ataque.getCategoriaForca().toUpperCase()
-                + " &nbsp; | &nbsp; GANHO POR NÍVEL: +"
-                + ataque.getAumentoPorNivel()
-                + " &nbsp; | &nbsp; " + custo + "</div></html>");
+                + "<b>" + ataque.getNome().toUpperCase() + "</b><br><br>"
+                + tipo + "<br>"
+                + (ataque.isCura() ? "RECUPERA" : "PODER ATUAL")
+                + ": " + ataque.getDano() + "<br>"
+                + "NÍVEL: " + ataque.getNivel() + " DE 4<br>"
+                + "CATEGORIA: "
+                + ataque.getCategoriaForca().toUpperCase() + "<br>"
+                + "CADA NÍVEL RECEBE: +" + ataque.getAumentoPorNivel()
+                + "<br><br>" + custo + "<br>" + equipado
+                + "</div></html>");
     }
 
     private String resumo(Ataque ataque) {
-        String tipo = ataque.isCura() ? "CURA" : "PODER";
-        return ataque.getNome() + " | " + tipo + " " + ataque.getDano()
-                + " | NV. " + ataque.getNivel();
+        if (ataque.isCura()) {
+            return "[CURA - SLOT 4] " + ataque.getNome()
+                    + " | RECUPERA " + ataque.getDano()
+                    + " | NV. " + ataque.getNivel();
+        }
+        return "[ATAQUE] " + ataque.getNome() + " | PODER "
+                + ataque.getDano() + " | NV. " + ataque.getNivel();
     }
 
     private JPanel criarPainel() {

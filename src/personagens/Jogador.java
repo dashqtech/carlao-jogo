@@ -126,6 +126,11 @@ public class Jogador extends Personagem {
         }
 
         Ataque escolhido = ataquesAprendidos.get(indiceAprendido);
+        boolean slotDeCura = espaco == ataquesEquipados.length - 1;
+        if (escolhido.isCura() != slotDeCura) {
+            return false;
+        }
+
         int espacoAtual = -1;
         for (int indice = 0; indice < ataquesEquipados.length; indice++) {
             if (ataquesEquipados[indice] == escolhido) {
@@ -177,15 +182,13 @@ public class Jogador extends Personagem {
     private void configurarAtaquesIniciais() {
         ataquesAprendidos.clear();
         adicionarAtaqueInicial(
-                new Ataque("Canetada", 6, "assets/images/ataques/canetada.png"));
+                new Ataque("Canetada", 6));
         adicionarAtaqueInicial(
-                new Ataque("Mochilada", 8, "assets/images/ataques/mochilada.png"));
-        adicionarAtaqueInicial(new Ataque(
-                "Caderno Voador", 7,
-                "assets/images/ataques/caderno_voador.png"));
-        adicionarAtaqueInicial(new Ataque(
-                "Café Turbinado", 20,
-                "assets/images/ataques/cafe_turbinado.png", true));
+                new Ataque("Mochilada", 8));
+        adicionarAtaqueInicial(
+                new Ataque("Caderno Voador", 7));
+        adicionarAtaqueInicial(
+                new Ataque("Café Turbinado", 15, true));
     }
 
     private void adicionarAtaqueInicial(Ataque ataque) {

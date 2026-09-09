@@ -9,7 +9,6 @@ import nucleo.JanelaDoJogo;
 import personagens.BancoDeProfessores;
 import personagens.Jogador;
 
-// Tela temporária do mapa.
 public class TelaMapa extends JPanel implements ActionListener{
 
     private JanelaDoJogo janela;
@@ -63,7 +62,6 @@ public class TelaMapa extends JPanel implements ActionListener{
         montarHud();
         configurarTeclas();
         timer= new Timer(16, this);
-        timer.start();
     }
 
     private void montarHud() {
@@ -101,12 +99,42 @@ public class TelaMapa extends JPanel implements ActionListener{
         labelProgresso.setText("Professores vencidos: "
                 + jogador.getQuantidadeProfessoresVencidos() + "/"
                 + BancoDeProfessores.quantidade());
+        limparTeclas();
+        if (!timer.isRunning()) {
+            timer.start();
+        }
+        SwingUtilities.invokeLater(() -> requestFocusInWindow());
+        repaint();
+    }
+
+    public void pausar() {
+        limparTeclas();
+        timer.stop();
+    }
+
+    public void reiniciarPosicao() {
+        if (mapaTiled.temSpawn()) {
+            jogadorX = mapaTiled.getSpawnX() - LARGURA_SPRITE / 2;
+            jogadorY = mapaTiled.getSpawnY() - 84;
+        } else {
+            jogadorX = 1700;
+            jogadorY = 1500;
+        }
+
+        direcaoAtual = BAIXO;
+        carlao.setDirecao(BAIXO);
+        carlao.setPosicao(
+                (int) Math.round(jogadorX),
+                (int) Math.round(jogadorY));
+        limparTeclas();
+        atualizarCamera();
+    }
+
+    private void limparTeclas() {
         cima = false;
         baixo = false;
         direita = false;
         esquerda = false;
-        SwingUtilities.invokeLater(() -> requestFocusInWindow());
-        repaint();
     }
 
     private void configurarTeclas(){
@@ -126,8 +154,6 @@ public class TelaMapa extends JPanel implements ActionListener{
         input.put(
                 KeyStroke.getKeyStroke(KeyEvent.VK_TAB, 0, false),
                 "habilidades");
-        // fazendo as teclas de movi funcionarem
-
         action.put("cimaPressionado", new AbstractAction() {
             public void actionPerformed ( ActionEvent e){
                 cima = true;;
@@ -269,10 +295,7 @@ public class TelaMapa extends JPanel implements ActionListener{
     }
 
     private void abrirHabilidades() {
-        cima = false;
-        baixo = false;
-        direita = false;
-        esquerda = false;
+        limparTeclas();
         janela.mostrarHabilidades();
     }
 
@@ -304,8 +327,7 @@ public class TelaMapa extends JPanel implements ActionListener{
             return;
         }
         System.out.println("Professor encontrado: " + professor.getNome());
-        JOptionPane.showMessageDialog(this, "Você desafiou " + professor.getNome() + "!");
-
+        pausar();
         janela.iniciarBatalha(professor.getNome());
     }
 
@@ -343,10 +365,10 @@ public class TelaMapa extends JPanel implements ActionListener{
     private void desenharDebugJogador(Graphics2D g2) {
         Rectangle2D hitbox =criarHitbox( jogadorX, jogadorY);
         Rectangle2D interacao = criarAreaInteracao();
-        // amarelo = pés do Carlão
+        // Amarelo: pés do Carlão.
         g2.setColor(new Color( 255, 255, 0,180));
         g2.draw(new Rectangle2D.Double( hitbox.getX()- cameraX,hitbox.getY()-cameraY, hitbox.getWidth(),hitbox.getHeight()));
-        // rosa = alcance do E
+        // Rosa: alcance da interação.
         g2.setColor( new Color(255, 0, 255, 180));
         g2.draw(new Rectangle2D.Double(interacao.getX()- cameraX,interacao.getY() - cameraY, interacao.getWidth(), interacao.getHeight() ));
     }
@@ -368,6 +390,56 @@ public class TelaMapa extends JPanel implements ActionListener{
             mapaTiled.desenharDebug( g2,cameraX, cameraY);
             desenharDebugJogador(g2);
         }
+        desenharAvisoInteracao(g2);
+    }
+
+    private void desenharAvisoInteracao(Graphics2D g2) {
+        if (jogadorAtual == null) {
+            return;
+        }
+
+        TriggerProfessor professor = mapaTiled.procurarProfessor(
+                criarAreaInteracao());
+        if (professor == null) {
+            return;
+        }
+
+        String texto = "[ E ]  DESAFIAR "
+                + professor.getNome().toUpperCase();
+        String ajuda = jogadorAtual.venceuProfessor(professor.getNome())
+                ? "BATALHA JÁ CONCLUÍDA - É POSSÍVEL JOGAR NOVAMENTE"
+                : "PRESSIONE E PARA INICIAR A BATALHA";
+
+        g2.setFont(new Font("Monospaced", Font.BOLD, 16));
+        FontMetrics metricasTexto = g2.getFontMetrics();
+        int larguraTexto = metricasTexto.stringWidth(texto);
+        g2.setFont(new Font("Monospaced", Font.BOLD, 11));
+        FontMetrics metricasAjuda = g2.getFontMetrics();
+        int larguraAjuda = metricasAjuda.stringWidth(ajuda);
+
+        int largura = Math.max(larguraTexto, larguraAjuda) + 44;
+        int altura = 62;
+        int x = (getWidth() - largura) / 2;
+        int y = getHeight() - altura - 28;
+
+        g2.setColor(new Color(24, 14, 22, 205));
+        g2.fillRect(x + 5, y + 6, largura, altura);
+        g2.setColor(new Color(47, 24, 30, 245));
+        g2.fillRect(x, y, largura, altura);
+        g2.setColor(new Color(247, 185, 65));
+        g2.fillRect(x, y, largura, 4);
+        g2.drawRect(x, y, largura - 1, altura - 1);
+
+        g2.setFont(new Font("Monospaced", Font.BOLD, 16));
+        g2.setColor(new Color(255, 238, 190));
+        g2.drawString(texto,
+                x + (largura - larguraTexto) / 2,
+                y + 27);
+        g2.setFont(new Font("Monospaced", Font.BOLD, 11));
+        g2.setColor(new Color(230, 205, 164));
+        g2.drawString(ajuda,
+                x + (largura - larguraAjuda) / 2,
+                y + 47);
     }
     @Override
     public void actionPerformed(ActionEvent e){
