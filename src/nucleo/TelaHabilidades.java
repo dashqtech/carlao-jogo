@@ -1,7 +1,9 @@
 package nucleo;
 
 import personagens.Ataque;
+import personagens.BancoDeProfessores;
 import personagens.Jogador;
+import personagens.Professor;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -314,6 +316,9 @@ public class TelaHabilidades extends JPanel {
                         : "CUSTO PARA MELHORAR: " + ataque.getCustoProximaMelhoria() + " PONTO(S)";
         int espaco = buscarSlot(ataque);
         String equipado = espaco >= 0 ? "EQUIPADO NO SLOT " + (espaco + 1) : "NÃO EQUIPADO";
+        String valor = ataque.isCura()
+                ? String.valueOf(ataque.getDano())
+                : calcularFaixaDano(ataque);
         labelDetalhes.setText(
                 "<html><div style='text-align:center'>"
                         + "<b>"
@@ -321,9 +326,12 @@ public class TelaHabilidades extends JPanel {
                         + "</b><br><br>"
                         + tipo
                         + "<br>"
-                        + (ataque.isCura() ? "RECUPERA" : "DANO DO GOLPE")
+                        + (ataque.isCura() ? "RECUPERA" : "DANO EM BATALHA")
                         + ": "
-                        + ataque.getDano()
+                        + valor
+                        + (ataque.isCura()
+                                ? ""
+                                : "<br>VARIA COM A DEFESA DO PROFESSOR")
                         + "<br>"
                         + "NÍVEL: "
                         + ataque.getNivel()
@@ -351,10 +359,26 @@ public class TelaHabilidades extends JPanel {
         }
         return "[ATAQUE] "
                 + ataque.getNome()
-                + " | DANO DO GOLPE "
-                + ataque.getDano()
+                + " | DANO "
+                + calcularFaixaDano(ataque)
                 + " | NV. "
                 + ataque.getNivel();
+    }
+
+    private String calcularFaixaDano(Ataque ataque) {
+        int menorDano = Integer.MAX_VALUE;
+        int maiorDano = 0;
+
+        for (Professor professor : BancoDeProfessores.todos()) {
+            int dano = jogador.calcularDano(ataque, professor);
+            menorDano = Math.min(menorDano, dano);
+            maiorDano = Math.max(maiorDano, dano);
+        }
+
+        if (menorDano == maiorDano) {
+            return String.valueOf(menorDano);
+        }
+        return menorDano + " A " + maiorDano;
     }
 
     private JPanel criarPainel() {

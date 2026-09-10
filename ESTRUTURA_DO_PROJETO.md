@@ -589,8 +589,8 @@ Jogador escolhe ataque, cura, defesa ou fuga
 
 ### 4. Cálculo de dano
 
-O valor mostrado na árvore é o valor próprio do golpe. O dano previsto na
-batalha também considera o atributo de ataque e a defesa do alvo:
+A árvore mostra a faixa de dano normal que o golpe pode causar contra os
+professores. Na batalha, o botão mostra o valor exato contra o professor atual:
 
 ```text
 dano previsto = ataque do personagem + dano do golpe - defesa do alvo
@@ -602,9 +602,9 @@ O resultado mínimo é 1. Depois dessa conta ainda podem acontecer duas mudança
 - se o alvo estiver defendendo, a defesa extra reduz o dano e existe 25% de
   chance de bloqueio total.
 
-Por isso, um golpe com valor 15 não retira obrigatoriamente 15 pontos de vida. O
-botão mostra o valor do golpe para ficar igual à árvore, e o texto de ajuda
-mostra a previsão contra o professor atual.
+Por isso a árvore pode mostrar, por exemplo, `8 A 11`, pois cada professor possui
+uma defesa diferente. O valor exato aparece no botão da batalha. Crítico e
+defesa ativa ainda podem alterar o resultado final informado depois do golpe.
 
 ### 5. Vitória, derrota e fuga
 

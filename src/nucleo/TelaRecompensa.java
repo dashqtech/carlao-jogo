@@ -1,6 +1,7 @@
 package nucleo;
 
 import personagens.Ataque;
+import personagens.BancoDeProfessores;
 import personagens.Jogador;
 import personagens.Professor;
 
@@ -102,7 +103,10 @@ public class TelaRecompensa extends JPanel {
                     recompensa.isCura()
                             ? "<font color='#8ee6a5'><b>HABILIDADE DE CURA</b></font>"
                             : "<b>GOLPE DE ATAQUE</b>";
-            String efeito = recompensa.isCura() ? "RECUPERA" : "DANO";
+            String efeito = recompensa.isCura() ? "RECUPERA" : "DANO EM BATALHA";
+            String valor = recompensa.isCura()
+                    ? String.valueOf(recompensa.getDano())
+                    : calcularFaixaDano(recompensa);
             String avisoCura = recompensa.isCura() ? "<br>SÓ PODE SER EQUIPADA NO SLOT 4" : "";
             JRadioButton opcao =
                     new JRadioButton(
@@ -113,7 +117,7 @@ public class TelaRecompensa extends JPanel {
                                     + "<br>CARLÃO RECEBE NO NÍVEL 1<br>"
                                     + efeito
                                     + ": "
-                                    + recompensa.getDano()
+                                    + valor
                                     + avisoCura
                                     + "</div></html>");
             opcao.setFont(new Font("Monospaced", Font.BOLD, 15));
@@ -145,6 +149,22 @@ public class TelaRecompensa extends JPanel {
 
         painelAtaques.revalidate();
         painelAtaques.repaint();
+    }
+
+    private String calcularFaixaDano(Ataque ataque) {
+        int menorDano = Integer.MAX_VALUE;
+        int maiorDano = 0;
+
+        for (Professor alvo : BancoDeProfessores.todos()) {
+            int dano = jogador.calcularDano(ataque, alvo);
+            menorDano = Math.min(menorDano, dano);
+            maiorDano = Math.max(maiorDano, dano);
+        }
+
+        if (menorDano == maiorDano) {
+            return String.valueOf(menorDano);
+        }
+        return menorDano + " A " + maiorDano;
     }
 
     private void atualizarCoresAtaques() {
