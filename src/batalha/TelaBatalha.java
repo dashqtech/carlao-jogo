@@ -76,6 +76,7 @@ public class TelaBatalha extends JPanel {
         spriteJogador = new JLabel(
                 new ImageIcon("assets/images/carlao sprites.png"),
                 SwingConstants.CENTER);
+        spriteJogador.setVerticalAlignment(SwingConstants.TOP);
         painelJogador.add(labelNomeJogador, BorderLayout.NORTH);
         painelJogador.add(spriteJogador, BorderLayout.CENTER);
         painelJogador.add(barraVidaJogador, BorderLayout.SOUTH);
@@ -185,6 +186,7 @@ public class TelaBatalha extends JPanel {
             if (indice < ataques.length) {
                 Ataque ataque = ataques[indice];
                 String informacao;
+                int danoPrevisto = 0;
                 if (ataque.isCura()) {
                     int restantes = LIMITE_CURA_POR_BATALHA - usosCuraJogador;
                     if (jogadorAtual.getVida()
@@ -196,10 +198,9 @@ public class TelaBatalha extends JPanel {
                                 + " | Usos restantes: " + restantes;
                     }
                 } else {
-                    int danoPrevisto = jogadorAtual.calcularDano(
+                    danoPrevisto = jogadorAtual.calcularDano(
                             ataque, professorAtual);
-                    informacao = "Poder: " + ataque.getDano()
-                            + " | Dano base: " + danoPrevisto
+                    informacao = "Dano: " + danoPrevisto
                             + "<br>Crítico: "
                             + Personagem.getChanceBonusAtaque() + "%";
                 }
@@ -210,10 +211,8 @@ public class TelaBatalha extends JPanel {
                         ataque.isCura()
                         ? "Habilidade de cura: recupera "
                                 + ataque.getDano() + " de vida"
-                        : "Dano base = ataque do Carlão "
-                                + jogadorAtual.getAtaque() + " + poder "
-                                + ataque.getDano() + " - defesa "
-                                + professorAtual.getDefesaBase()
+                        : "Dano normal contra " + professorAtual.getNome()
+                                + ": " + danoPrevisto
                                 + ". Crítico e defesa podem mudar o total.");
                 botoesAtaque[indice].setEnabled(
                         aguardandoJogador

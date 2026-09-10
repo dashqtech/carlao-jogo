@@ -149,6 +149,14 @@ public class TelaMapa extends JPanel implements ActionListener{
         input.put(KeyStroke.getKeyStroke("released D"), "direitaSolto");
         input.put(KeyStroke.getKeyStroke("pressed A"), "esquerdaPressionado");
         input.put(KeyStroke.getKeyStroke("released A"), "esquerdaSolto");
+        input.put(KeyStroke.getKeyStroke("shift pressed W"), "cimaPressionado");
+        input.put(KeyStroke.getKeyStroke("shift released W"), "cimaSolto");
+        input.put(KeyStroke.getKeyStroke("shift pressed S"), "baixoPressionado");
+        input.put(KeyStroke.getKeyStroke("shift released S"), "baixoSolto");
+        input.put(KeyStroke.getKeyStroke("shift pressed D"), "direitaPressionado");
+        input.put(KeyStroke.getKeyStroke("shift released D"), "direitaSolto");
+        input.put(KeyStroke.getKeyStroke("shift pressed A"), "esquerdaPressionado");
+        input.put(KeyStroke.getKeyStroke("shift released A"), "esquerdaSolto");
         input.put(KeyStroke.getKeyStroke(KeyEvent.VK_E,0, false),"interagir");
         input.put(KeyStroke.getKeyStroke("pressed H"), "hitboxes" );
         input.put(

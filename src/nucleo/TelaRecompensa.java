@@ -93,7 +93,7 @@ public class TelaRecompensa extends JPanel {
             String tipo = recompensa.isCura()
                     ? "<font color='#8ee6a5'><b>HABILIDADE DE CURA</b></font>"
                     : "<b>GOLPE DE ATAQUE</b>";
-            String efeito = recompensa.isCura() ? "RECUPERA" : "PODER";
+            String efeito = recompensa.isCura() ? "RECUPERA" : "DANO";
             String avisoCura = recompensa.isCura()
                     ? "<br>SÓ PODE SER EQUIPADA NO SLOT 4"
                     : "";

@@ -182,13 +182,13 @@ public class Jogador extends Personagem {
     private void configurarAtaquesIniciais() {
         ataquesAprendidos.clear();
         adicionarAtaqueInicial(
-                new Ataque("Canetada", 6));
+                new Ataque("Caju sem Kopo", 6));
         adicionarAtaqueInicial(
-                new Ataque("Mochilada", 8));
+                new Ataque("Costas Curvas", 8));
         adicionarAtaqueInicial(
-                new Ataque("Caderno Voador", 7));
+                new Ataque("Foguinho", 7));
         adicionarAtaqueInicial(
-                new Ataque("Café Turbinado", 15, true));
+                new Ataque("Sucão", 15, true));
     }
 
     private void adicionarAtaqueInicial(Ataque ataque) {

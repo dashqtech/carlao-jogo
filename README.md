@@ -70,7 +70,7 @@ javac -source 8 -target 8 -encoding UTF-8 -d bin $fontes
 ## Regras de progressão
 
 - os golpes começam no nível 1 e chegam ao nível 4;
-- cada nível acrescenta 2 pontos ao poder do golpe;
+- cada nível acrescenta 2 pontos ao dano do golpe;
 - golpes mais fortes custam mais pontos nos níveis avançados;
 - é possível remover níveis e recuperar o custo da última melhoria;
 - os indicadores de nível no mapa orientam a ordem dos desafios, mas não

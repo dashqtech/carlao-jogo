@@ -320,7 +320,7 @@ public class TelaHabilidades extends JPanel {
         labelDetalhes.setText("<html><div style='text-align:center'>"
                 + "<b>" + ataque.getNome().toUpperCase() + "</b><br><br>"
                 + tipo + "<br>"
-                + (ataque.isCura() ? "RECUPERA" : "PODER ATUAL")
+                + (ataque.isCura() ? "RECUPERA" : "DANO ATUAL")
                 + ": " + ataque.getDano() + "<br>"
                 + "NÍVEL: " + ataque.getNivel() + " DE 4<br>"
                 + "CATEGORIA: "
@@ -336,7 +336,7 @@ public class TelaHabilidades extends JPanel {
                     + " | RECUPERA " + ataque.getDano()
                     + " | NV. " + ataque.getNivel();
         }
-        return "[ATAQUE] " + ataque.getNome() + " | PODER "
+        return "[ATAQUE] " + ataque.getNome() + " | DANO "
                 + ataque.getDano() + " | NV. " + ataque.getNivel();
     }
 
