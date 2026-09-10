@@ -13,6 +13,8 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.GridLayout;
 import java.awt.Image;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 
@@ -30,6 +32,8 @@ import javax.swing.SwingConstants;
 public class TelaBatalha extends JPanel {
     private static final int ALTURA_RETRATO_JOGADOR = 480;
     private static final int ALTURA_RETRATO_PROFESSOR = 420;
+    private static final int RECUO_PROFESSOR = 160;
+    private static final int ESPACO_NOME_E_VIDA = 75;
     private static final int LIMITE_CURA_POR_BATALHA = 3;
 
     private JLabel labelNomeJogador;
@@ -40,6 +44,7 @@ public class TelaBatalha extends JPanel {
     private JLabel labelTurno;
     private JLabel spriteJogador;
     private JLabel spriteProfessor;
+    private JPanel painelPersonagens;
     private Image imagemFundo;
     private JButton[] botoesAtaque;
     private JButton botaoDefender;
@@ -51,6 +56,7 @@ public class TelaBatalha extends JPanel {
     private boolean aguardandoJogador;
     private int usosCuraJogador;
     private int usosCuraProfessor;
+    private String caminhoRetratoProfessor = "assets/images/paiola sprites.png";
 
     public TelaBatalha(JanelaDoJogo janela) {
         setLayout(new BorderLayout(16, 16));
@@ -71,7 +77,7 @@ public class TelaBatalha extends JPanel {
     }
 
     private void montarPersonagens() {
-        JPanel painelPersonagens = new JPanel(new GridLayout(1, 2, 40, 0));
+        painelPersonagens = new JPanel(new GridLayout(1, 2, 40, 0));
         painelPersonagens.setOpaque(false);
 
         JPanel painelJogador = new JPanel(new BorderLayout(0, 8));
@@ -94,10 +100,13 @@ public class TelaBatalha extends JPanel {
         barraVidaProfessor = criarBarraVida(Color.RED);
         spriteProfessor =
                 new JLabel(
-                        new ImageIcon("assets/images/paiola sprites.png"), SwingConstants.CENTER);
+                        recortarRetrato(
+                                caminhoRetratoProfessor, ALTURA_RETRATO_PROFESSOR),
+                        SwingConstants.CENTER);
         spriteProfessor.setVerticalAlignment(SwingConstants.BOTTOM);
         //A margem deixa o professor mais alto para manter a profundidade
-        spriteProfessor.setBorder(BorderFactory.createEmptyBorder(0, 0, 160, 70));
+        spriteProfessor.setBorder(
+                BorderFactory.createEmptyBorder(0, 0, RECUO_PROFESSOR, 70));
         painelProfessor.add(labelNomeProfessor, BorderLayout.NORTH);
         painelProfessor.add(spriteProfessor, BorderLayout.CENTER);
         painelProfessor.add(barraVidaProfessor, BorderLayout.SOUTH);
@@ -105,6 +114,15 @@ public class TelaBatalha extends JPanel {
         painelPersonagens.add(painelJogador);
         painelPersonagens.add(painelProfessor);
         add(painelPersonagens, BorderLayout.CENTER);
+
+        //Em telas menores os retratos precisam caber entre o nome e a barra de vida
+        painelPersonagens.addComponentListener(
+                new ComponentAdapter() {
+                    @Override
+                    public void componentResized(ComponentEvent evento) {
+                        atualizarTamanhoRetratos();
+                    }
+                });
     }
 
     private void montarIndicadorTurno() {
@@ -176,8 +194,8 @@ public class TelaBatalha extends JPanel {
 
         labelNomeJogador.setText(jogador.getNome());
         labelNomeProfessor.setText(professor.getNome() + "  |  Nível " + professor.getNivel());
-        spriteProfessor.setIcon(
-                recortarRetrato(professor.getCaminhoImagem(), ALTURA_RETRATO_PROFESSOR));
+        caminhoRetratoProfessor = professor.getCaminhoImagem();
+        atualizarTamanhoRetratos();
 
         barraVidaJogador.setMaximum(jogador.getVidaMaxima());
         barraVidaProfessor.setMaximum(professor.getVidaMaxima());
@@ -189,6 +207,27 @@ public class TelaBatalha extends JPanel {
         atualizarBarras();
         atualizarIndicadorTurno(textoEscolhaAcao());
         habilitarControles(true);
+    }
+
+    private void atualizarTamanhoRetratos() {
+        int alturaDisponivel = painelPersonagens.getHeight() - ESPACO_NOME_E_VIDA;
+        if (alturaDisponivel <= 0) {
+            return;
+        }
+
+        //Mantém o tamanho original no monitor e reduz apenas quando não cabe
+        int alturaJogador = Math.min(ALTURA_RETRATO_JOGADOR, alturaDisponivel);
+        double escala = alturaJogador / (double) ALTURA_RETRATO_JOGADOR;
+        int alturaProfessor = (int) Math.round(ALTURA_RETRATO_PROFESSOR * escala);
+        int recuoProfessor =
+                Math.min(RECUO_PROFESSOR, Math.max(0, alturaDisponivel - alturaProfessor));
+
+        spriteJogador.setIcon(
+                recortarRetrato("assets/images/carlao sprites.png", alturaJogador));
+        spriteProfessor.setIcon(
+                recortarRetrato(caminhoRetratoProfessor, alturaProfessor));
+        spriteProfessor.setBorder(
+                BorderFactory.createEmptyBorder(0, 0, recuoProfessor, 70));
     }
 
     private void atualizarBotoes() {
