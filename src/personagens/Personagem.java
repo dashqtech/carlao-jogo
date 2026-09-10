@@ -17,6 +17,7 @@ public abstract class Personagem {
     private int defesa;
     private boolean defendendo;
     private boolean ultimoBloqueioTotal;
+    private int ultimaReducaoDefesa;
     private int ultimoDanoBase;
     private int ultimoBonusAtaque;
 
@@ -28,6 +29,7 @@ public abstract class Personagem {
         this.defesa = defesa;
         this.defendendo = false;
         this.ultimoBloqueioTotal = false;
+        this.ultimaReducaoDefesa = 0;
     }
 
     public String getNome() {
@@ -66,6 +68,10 @@ public abstract class Personagem {
         return ultimoBloqueioTotal;
     }
 
+    public int getUltimaReducaoDefesa() {
+        return ultimaReducaoDefesa;
+    }
+
     public boolean estaVivo() {
         if (vida > 0) {
             return true;
@@ -84,12 +90,13 @@ public abstract class Personagem {
     }
 
     public int calcularDano(Personagem alvo) {
-        int dano = ataque - alvo.getDefesa();
+        int dano = ataque - alvo.getDefesaBase();
         return Math.max(1, dano);
     }
 
     public int calcularDano(Ataque ataqueEscolhido, Personagem alvo) {
-        int dano = ataque + ataqueEscolhido.getDano() - alvo.getDefesa();
+        int dano = ataque + ataqueEscolhido.getDano()
+                - alvo.getDefesaBase();
         return Math.max(1, dano);
     }
 
@@ -132,14 +139,24 @@ public abstract class Personagem {
 
     public int receberDano(int dano) {
         ultimoBloqueioTotal = false;
-        if (defendendo && SORTEIO.nextInt(100) < CHANCE_BLOQUEIO_TOTAL) {
+        ultimaReducaoDefesa = 0;
+        int danoRecebido = Math.max(0, dano);
+        if (defendendo && danoRecebido > 0
+                && SORTEIO.nextInt(100) < CHANCE_BLOQUEIO_TOTAL) {
             defendendo = false;
             ultimoBloqueioTotal = true;
+            ultimaReducaoDefesa = danoRecebido;
             return 0;
         }
 
+        if (defendendo && danoRecebido > 0) {
+            // A defesa extra é aplicada diretamente antes de retirar a vida.
+            ultimaReducaoDefesa = Math.min(defesa, danoRecebido - 1);
+            danoRecebido -= ultimaReducaoDefesa;
+        }
+
         int vidaAnterior = vida;
-        vida = vida - dano;
+        vida = vida - danoRecebido;
         if (vida < 0) {
             vida = 0;
         }
@@ -160,5 +177,6 @@ public abstract class Personagem {
         vida = vidaMaxima;
         defendendo = false;
         ultimoBloqueioTotal = false;
+        ultimaReducaoDefesa = 0;
     }
 }

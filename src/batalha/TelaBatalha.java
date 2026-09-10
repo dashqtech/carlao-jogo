@@ -485,7 +485,6 @@ public class TelaBatalha extends JPanel {
                     + " e recuperou " + recuperado + " de vida!");
         } else {
             boolean defesaAtiva = alvo.estaDefendendo();
-            int bonusDefesa = alvo.getDefesa() - alvo.getDefesaBase();
             int danoCausado = atacante.atacar(ataque, alvo);
             int bonusAtaque = atacante.getUltimoBonusAtaque();
             if (alvo.bloqueouUltimoAtaque()) {
@@ -496,9 +495,10 @@ public class TelaBatalha extends JPanel {
                 atualizarBarras();
                 return;
             }
+            int reducaoDefesa = alvo.getUltimaReducaoDefesa();
             String defesa = defesaAtiva
-                    ? " A defesa adicionou " + bonusDefesa
-                            + " pontos de proteção."
+                    ? " A defesa reduziu " + reducaoDefesa
+                            + " ponto(s) do dano."
                     : "";
             String bonus = bonusAtaque > 0
                     ? " ATAQUE CRÍTICO! Dano calculado "
@@ -507,7 +507,8 @@ public class TelaBatalha extends JPanel {
                     : " Dano calculado: "
                             + atacante.getUltimoDanoBase() + ".";
             int danoCalculado = atacante.getUltimoDanoBase() + bonusAtaque;
-            String limiteVida = danoCausado < danoCalculado
+            int danoDepoisDefesa = danoCalculado - reducaoDefesa;
+            String limiteVida = danoCausado < danoDepoisDefesa
                     ? " O restante excedeu a vida do alvo."
                     : "";
             JOptionPane.showMessageDialog(this,
