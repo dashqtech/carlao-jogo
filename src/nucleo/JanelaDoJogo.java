@@ -128,10 +128,11 @@ public class JanelaDoJogo extends JFrame {
 
         boolean venceu = resultado == ResultadoBatalha.VITORIA;
         if (venceu) {
-            //A recompensa aparece apenas na primeira vitória
             boolean primeiraVitoria = jogador.registrarVitoria(professorAtual.getNome());
+            int pontosGanhos = professorAtual.getPontosRecompensa();
+            //Toda vitória dá pontos, mas o golpe só é escolhido na primeira
+            jogador.ganharPontos(pontosGanhos);
             if (primeiraVitoria) {
-                jogador.ganharPontos(1);
                 conclusaoPendente =
                         jogador.getQuantidadeProfessoresVencidos()
                                 >= BancoDeProfessores.quantidade();
@@ -140,7 +141,7 @@ public class JanelaDoJogo extends JFrame {
                 return;
             }
 
-            telaFinal.mostrarVitoria(professorAtual.getNome(), null);
+            telaFinal.mostrarVitoria(professorAtual.getNome(), null, pontosGanhos);
         } else {
             telaFinal.mostrarDerrota(professorAtual.getNome());
         }
@@ -152,7 +153,8 @@ public class JanelaDoJogo extends JFrame {
             telaFinal.mostrarVitoriaFinal(jogador.getNome(), BancoDeProfessores.quantidade());
             conclusaoPendente = false;
         } else {
-            telaFinal.mostrarVitoria(professorAtual.getNome(), nomeAtaque);
+            telaFinal.mostrarVitoria(
+                    professorAtual.getNome(), nomeAtaque, professorAtual.getPontosRecompensa());
         }
         mostrarTela(TELA_FINAL);
     }

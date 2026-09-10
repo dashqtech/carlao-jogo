@@ -78,8 +78,14 @@ public class TelaRecompensa extends JPanel {
         this.professor = professor;
         ataqueSelecionado = -1;
         titulo.setText("VITÓRIA CONTRA " + professor.getNome().toUpperCase());
+        int pontosGanhos = professor.getPontosRecompensa();
+        String textoPontos = pontosGanhos == 1 ? "1 PONTO" : pontosGanhos + " PONTOS";
         instrucao.setText(
-                "PROFESSOR NÍVEL " + professor.getNivel() + " - VERDE = CURA (SOMENTE SLOT 4)");
+                "PROFESSOR NÍVEL "
+                        + professor.getNivel()
+                        + " | +"
+                        + textoPontos
+                        + " | VERDE = CURA (SOMENTE SLOT 4)");
         montarAtaques();
     }
 

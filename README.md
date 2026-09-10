@@ -45,6 +45,9 @@ docs/
 └── refs/            imagens originais usadas como referência
 ```
 
+O arquivo [ESTRUTURA_DO_PROJETO.md](ESTRUTURA_DO_PROJETO.md) explica as pastas,
+as decisões de orientação a objetos e o fluxo completo do jogo.
+
 O projeto usa somente recursos da biblioteca padrão do Java, principalmente
 Swing e AWT. Não é necessário instalar bibliotecas externas.
 
@@ -66,6 +69,9 @@ somente se a compilação terminar sem erros.
 - cada nível acrescenta 2 pontos ao dano do golpe;
 - golpes mais fortes custam mais pontos nos níveis avançados;
 - é possível remover níveis e recuperar o custo da última melhoria;
+- toda vitória dá pontos de melhoria, inclusive nas revanches;
+- professores dos níveis 1 e 2 dão 1 ponto, enquanto os dos níveis 3 e 4 dão
+  2 pontos;
 - os indicadores de nível no mapa orientam a ordem dos desafios, mas não
   bloqueiam nenhuma batalha;
 - o progresso é reiniciado quando uma nova partida é iniciada.

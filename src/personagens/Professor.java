@@ -89,6 +89,11 @@ public class Professor extends Personagem {
         return nivel;
     }
 
+    public int getPontosRecompensa() {
+        //Professores dos níveis 3 e 4 dão uma recompensa maior
+        return nivel >= 3 ? 2 : 1;
+    }
+
     public String getCaminhoImagem() {
         return caminhoImagem;
     }

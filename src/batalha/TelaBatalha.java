@@ -192,7 +192,7 @@ public class TelaBatalha extends JPanel {
     }
 
     private void atualizarBotoes() {
-        //Mostra o dano, o nível e se cada golpe pode ser usado
+        //Mostra o mesmo dano do golpe que aparece na tela de habilidades
         Ataque[] ataques = jogadorAtual.getAtaques();
         for (int indice = 0; indice < botoesAtaque.length; indice++) {
             if (indice < ataques.length) {
@@ -213,8 +213,8 @@ public class TelaBatalha extends JPanel {
                 } else {
                     danoPrevisto = jogadorAtual.calcularDano(ataque, professorAtual);
                     informacao =
-                            "Dano: "
-                                    + danoPrevisto
+                            "Dano do golpe: "
+                                    + ataque.getDano()
                                     + "<br>Crítico: "
                                     + Personagem.getChanceBonusAtaque()
                                     + "%";
@@ -230,11 +230,12 @@ public class TelaBatalha extends JPanel {
                 botoesAtaque[indice].setToolTipText(
                         ataque.isCura()
                                 ? "Habilidade de cura: recupera " + ataque.getDano() + " de vida"
-                                : "Dano normal contra "
+                                : "Dano previsto contra "
                                         + professorAtual.getNome()
                                         + ": "
                                         + danoPrevisto
-                                        + ". Crítico e defesa podem mudar o total.");
+                                        + ". O cálculo também considera o ataque do Carlão e a "
+                                        + "defesa do professor. Crítico e defesa ativa podem mudar o total.");
                 botoesAtaque[indice].setEnabled(
                         aguardandoJogador
                                 && (!ataque.isCura()

@@ -167,7 +167,7 @@ public class TelaFinal extends Tema.PainelGradiente {
         continuar.setCorBase(new Color(164, 42, 49));
     }
 
-    public void mostrarVitoria(String nomeProfessor, String nomeAtaque) {
+    public void mostrarVitoria(String nomeProfessor, String nomeAtaque, int pontosGanhos) {
         prepararTela(false);
         venceu = true;
         categoria.setText(
@@ -177,8 +177,13 @@ public class TelaFinal extends Tema.PainelGradiente {
         mensagem.setText("VITÓRIA");
         mensagem.setForeground(VERDE_VITORIA);
         detalhe.setForeground(new Color(220, 255, 226));
+        String textoPontos = pontosGanhos == 1 ? "1 ponto" : pontosGanhos + " pontos";
         detalhe.setText(
-                "\"Carlão venceu " + nomeProfessor + " e continua seu caminho até a graduação.\"");
+                "<html><div style='text-align:center'>Carlão venceu "
+                        + nomeProfessor
+                        + " e continua seu caminho até a graduação.<br>Recompensa: +"
+                        + textoPontos
+                        + " de melhoria.</div></html>");
         continuar.setText("CONTINUAR CAMINHO");
         continuar.setCorBase(new Color(31, 139, 77));
     }

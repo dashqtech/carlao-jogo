@@ -23,9 +23,9 @@ public final class BancoDeProfessores {
             new Professor(
                     "Clayton",
                     3,
-                    115,
-                    7,
-                    5,
+                    125,
+                    9,
+                    6,
                     "assets/images/professores/clayton.png",
                     new Ataque[] {
                         new Ataque("Faltar Aula", 9),
@@ -62,9 +62,9 @@ public final class BancoDeProfessores {
             new Professor(
                     "Papa",
                     4,
-                    120,
-                    5,
-                    5,
+                    145,
+                    9,
+                    6,
                     "assets/images/professores/papa.png",
                     new Ataque[] {
                         new Ataque("Yes Sir", 9),
@@ -75,9 +75,9 @@ public final class BancoDeProfessores {
             new Professor(
                     "Perea",
                     3,
-                    110,
-                    7,
-                    5,
+                    130,
+                    9,
+                    6,
                     "assets/images/professores/perea.png",
                     new Ataque[] {
                         new Ataque("Golpe de karatê", 9),

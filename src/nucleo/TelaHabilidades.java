@@ -321,7 +321,7 @@ public class TelaHabilidades extends JPanel {
                         + "</b><br><br>"
                         + tipo
                         + "<br>"
-                        + (ataque.isCura() ? "RECUPERA" : "DANO ATUAL")
+                        + (ataque.isCura() ? "RECUPERA" : "DANO DO GOLPE")
                         + ": "
                         + ataque.getDano()
                         + "<br>"
@@ -351,7 +351,7 @@ public class TelaHabilidades extends JPanel {
         }
         return "[ATAQUE] "
                 + ataque.getNome()
-                + " | DANO "
+                + " | DANO DO GOLPE "
                 + ataque.getDano()
                 + " | NV. "
                 + ataque.getNivel();
