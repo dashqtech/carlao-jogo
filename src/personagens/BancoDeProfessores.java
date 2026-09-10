@@ -1,12 +1,18 @@
 package personagens;
 
-// Lista dos professores com seus ataques e sprites
-public class BancoDeProfessores {
+//Cria os professores com seus atributos, golpes e imagens
+public final class BancoDeProfessores {
+
+    private BancoDeProfessores() {}
 
     public static Professor[] todos() {
         return new Professor[] {
             new Professor(
-                    "Andrea", 1, 90, 9, 3,
+                    "Andrea",
+                    1,
+                    90,
+                    9,
+                    3,
                     "assets/images/professores/andrea.png",
                     new Ataque[] {
                         new Ataque("Lista de 100 exercícios", 7),
@@ -15,7 +21,11 @@ public class BancoDeProfessores {
                         new Ataque("Correção Rápida", 8)
                     }),
             new Professor(
-                    "Clayton", 3, 115, 7, 5,
+                    "Clayton",
+                    3,
+                    115,
+                    7,
+                    5,
                     "assets/images/professores/clayton.png",
                     new Ataque[] {
                         new Ataque("Faltar Aula", 9),
@@ -24,7 +34,11 @@ public class BancoDeProfessores {
                         new Ataque("Quadro Cheio", 10)
                     }),
             new Professor(
-                    "Herculão", 1, 95, 9, 3,
+                    "Herculão",
+                    1,
+                    95,
+                    9,
+                    3,
                     "assets/images/professores/herculao.png",
                     new Ataque[] {
                         new Ataque("Modus tollens", 7),
@@ -33,7 +47,11 @@ public class BancoDeProfessores {
                         new Ataque("Demonstração", 8)
                     }),
             new Professor(
-                    "Paiola", 2, 115, 9, 4,
+                    "Paiola",
+                    2,
+                    115,
+                    9,
+                    4,
                     "assets/images/professores/paiola.png",
                     new Ataque[] {
                         new Ataque("Ataque de boina", 8),
@@ -42,7 +60,11 @@ public class BancoDeProfessores {
                         new Ataque("Pergunta Direta", 9)
                     }),
             new Professor(
-                    "Papa", 4, 120, 5, 5,
+                    "Papa",
+                    4,
+                    120,
+                    5,
+                    5,
                     "assets/images/professores/papa.png",
                     new Ataque[] {
                         new Ataque("Yes Sir", 9),
@@ -51,7 +73,11 @@ public class BancoDeProfessores {
                         new Ataque("Segunda Chamada", 11)
                     }),
             new Professor(
-                    "Perea", 3, 110, 7, 5,
+                    "Perea",
+                    3,
+                    110,
+                    7,
+                    5,
                     "assets/images/professores/perea.png",
                     new Ataque[] {
                         new Ataque("Golpe de karatê", 9),
@@ -77,5 +103,4 @@ public class BancoDeProfessores {
     public static int quantidade() {
         return todos().length;
     }
-
 }

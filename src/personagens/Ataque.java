@@ -1,15 +1,15 @@
 package personagens;
 
-// Ataque usado pelo jogador e pelos professores
-public class Ataque {
+//Guarda os dados de um golpe usado nas batalhas
+public final class Ataque {
 
     private static final int AUMENTO_POR_NIVEL = 2;
 
-    private String nome;
-    private int danoInicial;
+    private final String nome;
+    private final int danoInicial;
     private int dano;
     private int nivel;
-    private boolean cura;
+    private final boolean cura;
 
     public Ataque(String nome, int dano) {
         this(nome, dano, false);
@@ -100,10 +100,11 @@ public class Ataque {
     public void ajustarNivel(int novoNivel) {
         reiniciar();
         while (nivel < novoNivel && melhorar()) {
-            // Cada melhoria aplica o mesmo aumento usado pelo jogador.
+            //Repete a melhoria até chegar no nível informado
         }
     }
 
+    //Separa os golpes em fraco, médio ou forte usando o dano inicial
     private int calcularCategoriaForca() {
         if (cura) {
             if (danoInicial <= 16) {
@@ -125,6 +126,7 @@ public class Ataque {
     }
 
     private int calcularCustoMelhoria(int nivelAntesDaMelhoria) {
+        //Golpes mais fortes ficam mais caros nos últimos níveis
         int categoria = calcularCategoriaForca();
         if (categoria == 1) {
             return nivelAntesDaMelhoria < 3 ? 1 : 2;

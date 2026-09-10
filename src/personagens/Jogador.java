@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-// Personagem controlado pelo jogador
+//Guarda o progresso e os golpes do personagem controlado
 public class Jogador extends Personagem {
 
     private static final int QUANTIDADE_ATAQUES_EQUIPADOS = 4;
@@ -68,6 +68,7 @@ public class Jogador extends Personagem {
         }
 
         int custo = ataque.getCustoProximaMelhoria();
+        //Só melhora quando ainda existe nível e o jogador tem pontos
         if (custo <= 0 || pontos < custo) {
             return false;
         }
@@ -127,6 +128,7 @@ public class Jogador extends Personagem {
 
         Ataque escolhido = ataquesAprendidos.get(indiceAprendido);
         boolean slotDeCura = espaco == ataquesEquipados.length - 1;
+        //O último espaço foi separado apenas para golpes de cura
         if (escolhido.isCura() != slotDeCura) {
             return false;
         }
@@ -146,6 +148,7 @@ public class Jogador extends Personagem {
         Ataque substituido = ataquesEquipados[espaco];
         ataquesEquipados[espaco] = escolhido;
         if (espacoAtual >= 0) {
+            //Se o golpe já estava equipado, troca os dois de lugar
             ataquesEquipados[espacoAtual] = substituido;
         }
         return true;
@@ -164,8 +167,7 @@ public class Jogador extends Personagem {
     }
 
     public boolean venceuProfessor(String nomeProfessor) {
-        return nomeProfessor != null
-                && professoresVencidos.contains(normalizar(nomeProfessor));
+        return nomeProfessor != null && professoresVencidos.contains(normalizar(nomeProfessor));
     }
 
     public int getQuantidadeProfessoresVencidos() {
@@ -180,15 +182,12 @@ public class Jogador extends Personagem {
     }
 
     private void configurarAtaquesIniciais() {
+        //Os golpes iniciais ficam próximos da força dos professores de nível 1
         ataquesAprendidos.clear();
-        adicionarAtaqueInicial(
-                new Ataque("Caju sem Kopo", 6));
-        adicionarAtaqueInicial(
-                new Ataque("Costas Curvas", 8));
-        adicionarAtaqueInicial(
-                new Ataque("Foguinho", 7));
-        adicionarAtaqueInicial(
-                new Ataque("Sucão", 15, true));
+        adicionarAtaqueInicial(new Ataque("Caju sem Kopo", 5));
+        adicionarAtaqueInicial(new Ataque("Costas Curvas", 7));
+        adicionarAtaqueInicial(new Ataque("Foguinho", 6));
+        adicionarAtaqueInicial(new Ataque("Sucão", 13, true));
     }
 
     private void adicionarAtaqueInicial(Ataque ataque) {
@@ -202,7 +201,7 @@ public class Jogador extends Personagem {
 
     @Override
     public boolean fugir() {
-        // Por enquanto a fuga sempre dá certo
+        //Por enquanto a fuga sempre dá certo
         return true;
     }
 }

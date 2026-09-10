@@ -2,7 +2,7 @@ package personagens;
 
 import java.util.Random;
 
-// Classe base dos personagens usados nas batalhas
+//Tem os dados e as ações que jogador e professores usam na batalha
 public abstract class Personagem {
 
     private static final int CHANCE_BONUS_ATAQUE = 20;
@@ -10,11 +10,11 @@ public abstract class Personagem {
     private static final int CHANCE_BLOQUEIO_TOTAL = 25;
     private static final Random SORTEIO = new Random();
 
-    private String nome;
+    private final String nome;
     private int vida;
-    private int vidaMaxima;
-    private int ataque;
-    private int defesa;
+    private final int vidaMaxima;
+    private final int ataque;
+    private final int defesa;
     private boolean defendendo;
     private boolean ultimoBloqueioTotal;
     private int ultimaReducaoDefesa;
@@ -49,7 +49,7 @@ public abstract class Personagem {
     }
 
     public int getDefesa() {
-        // A defesa dobra quando o personagem escolhe se defender
+        //A defesa dobra quando o personagem escolhe se defender
         if (defendendo) {
             return defesa * 2;
         }
@@ -73,18 +73,15 @@ public abstract class Personagem {
     }
 
     public boolean estaVivo() {
-        if (vida > 0) {
-            return true;
-        }
-        return false;
+        return vida > 0;
     }
 
-    // Calcula o dano e ataca outro personagem
+    //Calcula o dano comum e aplica no outro personagem
     public int atacar(Personagem alvo) {
         return aplicarAtaque(calcularDano(alvo), alvo);
     }
 
-    // Usa um dos ataques escolhidos na batalha
+    //Usa um dos golpes escolhidos na batalha
     public int atacar(Ataque ataqueEscolhido, Personagem alvo) {
         return aplicarAtaque(calcularDano(ataqueEscolhido, alvo), alvo);
     }
@@ -95,8 +92,7 @@ public abstract class Personagem {
     }
 
     public int calcularDano(Ataque ataqueEscolhido, Personagem alvo) {
-        int dano = ataque + ataqueEscolhido.getDano()
-                - alvo.getDefesaBase();
+        int dano = ataque + ataqueEscolhido.getDano() - alvo.getDefesaBase();
         return Math.max(1, dano);
     }
 
@@ -117,32 +113,31 @@ public abstract class Personagem {
     }
 
     private int aplicarAtaque(int danoBase, Personagem alvo) {
+        //O bônus aparece de forma aleatória em alguns ataques
         ultimoDanoBase = danoBase;
         ultimoBonusAtaque = 0;
         if (SORTEIO.nextInt(100) < CHANCE_BONUS_ATAQUE) {
-            ultimoBonusAtaque = Math.max(
-                    1,
-                    (int) Math.ceil(danoBase
-                            * PORCENTAGEM_BONUS_ATAQUE / 100.0));
+            ultimoBonusAtaque =
+                    Math.max(1, (int) Math.ceil(danoBase * PORCENTAGEM_BONUS_ATAQUE / 100.0));
         }
         int danoTotal = ultimoDanoBase + ultimoBonusAtaque;
         return alvo.receberDano(danoTotal);
     }
 
-    // Ativa a defesa até receber o próximo ataque
+    //Ativa a defesa até receber o próximo ataque
     public void defender() {
         defendendo = true;
     }
 
-    // Cada tipo de personagem decide se pode fugir
+    //Cada tipo de personagem decide se pode fugir
     public abstract boolean fugir();
 
     public int receberDano(int dano) {
         ultimoBloqueioTotal = false;
         ultimaReducaoDefesa = 0;
         int danoRecebido = Math.max(0, dano);
-        if (defendendo && danoRecebido > 0
-                && SORTEIO.nextInt(100) < CHANCE_BLOQUEIO_TOTAL) {
+        if (defendendo && danoRecebido > 0 && SORTEIO.nextInt(100) < CHANCE_BLOQUEIO_TOTAL) {
+            //Nesse caso a defesa bloqueia todo o golpe
             defendendo = false;
             ultimoBloqueioTotal = true;
             ultimaReducaoDefesa = danoRecebido;
@@ -150,7 +145,7 @@ public abstract class Personagem {
         }
 
         if (defendendo && danoRecebido > 0) {
-            // A defesa extra é aplicada diretamente antes de retirar a vida.
+            //Tira a defesa extra do dano antes de mexer na vida
             ultimaReducaoDefesa = Math.min(defesa, danoRecebido - 1);
             danoRecebido -= ultimaReducaoDefesa;
         }
@@ -160,7 +155,7 @@ public abstract class Personagem {
         if (vida < 0) {
             vida = 0;
         }
-        // A defesa volta ao normal depois do ataque
+        //A defesa volta ao normal depois do ataque
         defendendo = false;
         return vidaAnterior - vida;
     }
@@ -172,7 +167,7 @@ public abstract class Personagem {
         }
     }
 
-    // Recupera toda a vida
+    //Recupera toda a vida e limpa o estado da defesa
     public void restaurarVida() {
         vida = vidaMaxima;
         defendendo = false;

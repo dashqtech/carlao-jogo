@@ -50,22 +50,15 @@ Swing e AWT. Não é necessário instalar bibliotecas externas.
 
 ## Compilar e executar
 
-O bytecode do projeto tem como alvo o Java 8. Com um JDK 9 ou mais recente, no
-PowerShell, execute a partir da raiz do projeto:
+Com o JDK instalado, abra o Prompt de Comando (CMD) na raiz do projeto e
+execute:
 
-```powershell
-$fontes = Get-ChildItem src -Recurse -Filter *.java |
-    Select-Object -ExpandProperty FullName
-javac --release 8 -encoding UTF-8 -d bin $fontes
-java -cp bin nucleo.Main
+```cmd
+javac -encoding UTF-8 -d bin src\batalha\*.java src\mapa\*.java src\nucleo\*.java src\personagens\*.java src\util\*.java && java -cp bin nucleo.Main
 ```
 
-Caso a compilação seja feita com o próprio JDK 8, troque a linha do `javac`
-por:
-
-```powershell
-javac -source 8 -target 8 -encoding UTF-8 -d bin $fontes
-```
+O `javac` compila o projeto e o `java` inicia o jogo. O `&&` faz o jogo abrir
+somente se a compilação terminar sem erros.
 
 ## Regras de progressão
 
@@ -76,5 +69,3 @@ javac -source 8 -target 8 -encoding UTF-8 -d bin $fontes
 - os indicadores de nível no mapa orientam a ordem dos desafios, mas não
   bloqueiam nenhuma batalha;
 - o progresso é reiniciado quando uma nova partida é iniciada.
-
-Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para o padrão de branches e commits.

@@ -24,6 +24,7 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+
 import javax.imageio.ImageIO;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -32,7 +33,7 @@ import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
-// Menu inicial do jogo, inspirado em telas clássicas de RPG 16-bit.
+//Monta o menu que aparece quando o jogo abre
 public class TelaInicial extends JPanel {
 
     private static final String CAMINHO_FUNDO = "assets/images/tela_inicial_portaria.png";
@@ -52,15 +53,19 @@ public class TelaInicial extends JPanel {
 
         montarInterface(janela);
 
-        animacao = new Timer(40, evento -> {
-            faseAnimacao += 0.045;
-            titulo.setFase(faseAnimacao);
-            repaint();
-        });
+        animacao =
+                new Timer(
+                        40,
+                        evento -> {
+                            faseAnimacao += 0.045;
+                            titulo.setFase(faseAnimacao);
+                            repaint();
+                        });
         animacao.setCoalesce(true);
     }
 
     private void montarInterface(JanelaDoJogo janela) {
+        //Organiza o título e os botões por cima da imagem de fundo
         titulo.setPreferredSize(new Dimension(760, 155));
 
         GridBagConstraints gbcTitulo = new GridBagConstraints();
@@ -107,7 +112,8 @@ public class TelaInicial extends JPanel {
         try {
             return ImageIO.read(new File(CAMINHO_FUNDO));
         } catch (IOException excecao) {
-            System.err.println("Não foi possível carregar o fundo da tela inicial: " + CAMINHO_FUNDO);
+            System.err.println(
+                    "Não foi possível carregar o fundo da tela inicial: " + CAMINHO_FUNDO);
             return null;
         }
     }
@@ -134,7 +140,9 @@ public class TelaInicial extends JPanel {
         Graphics2D g2 = (Graphics2D) grafico.create();
 
         if (imagemFundo == null) {
-            g2.setPaint(new GradientPaint(0, 0, new Color(28, 55, 91), 0, getHeight(), new Color(18, 25, 38)));
+            g2.setPaint(
+                    new GradientPaint(
+                            0, 0, new Color(28, 55, 91), 0, getHeight(), new Color(18, 25, 38)));
             g2.fillRect(0, 0, getWidth(), getHeight());
         } else {
             desenharFundo(g2, imagemFundo);
@@ -146,16 +154,18 @@ public class TelaInicial extends JPanel {
 
     private void desenharFundo(Graphics2D g2, Image imagem) {
         int margemAnimacao = 14;
-        double escala = Math.max(
-                (getWidth() + margemAnimacao) / (double) imagem.getWidth(null),
-                (getHeight() + margemAnimacao) / (double) imagem.getHeight(null)
-        );
+        double escala =
+                Math.max(
+                        (getWidth() + margemAnimacao) / (double) imagem.getWidth(null),
+                        (getHeight() + margemAnimacao) / (double) imagem.getHeight(null));
         int largura = (int) Math.ceil(imagem.getWidth(null) * escala);
         int altura = (int) Math.ceil(imagem.getHeight(null) * escala);
         int x = (getWidth() - largura) / 2 + (int) Math.round(Math.sin(faseAnimacao * 0.28) * 4);
         int y = (getHeight() - altura) / 2;
 
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        g2.setRenderingHint(
+                RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         g2.drawImage(imagem, x, y, largura, altura, null);
     }
 
@@ -163,10 +173,9 @@ public class TelaInicial extends JPanel {
         int largura = getWidth();
         int altura = getHeight();
 
-        g2.setPaint(new GradientPaint(
-                0, 0, new Color(5, 10, 24, 65),
-                0, altura, new Color(3, 7, 15, 155)
-        ));
+        g2.setPaint(
+                new GradientPaint(
+                        0, 0, new Color(5, 10, 24, 65), 0, altura, new Color(3, 7, 15, 155)));
         g2.fillRect(0, 0, largura, altura);
 
         float pulso = (float) (0.05 + (Math.sin(faseAnimacao) + 1) * 0.018);
@@ -193,7 +202,7 @@ public class TelaInicial extends JPanel {
         botao.setAlignmentX(CENTER_ALIGNMENT);
     }
 
-    // Botão angular e sem cantos arredondados, combinando com o título do jogo.
+    //Botão com cantos cortados para combinar com o estilo do jogo
     private static class BotaoPixel extends JButton {
 
         private boolean mouseSobre;
@@ -208,25 +217,27 @@ public class TelaInicial extends JPanel {
             setOpaque(false);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseEntered(MouseEvent evento) {
-                    mouseSobre = true;
-                    repaint();
-                }
+            addMouseListener(
+                    new MouseAdapter() {
+                        @Override
+                        public void mouseEntered(MouseEvent evento) {
+                            mouseSobre = true;
+                            repaint();
+                        }
 
-                @Override
-                public void mouseExited(MouseEvent evento) {
-                    mouseSobre = false;
-                    repaint();
-                }
-            });
+                        @Override
+                        public void mouseExited(MouseEvent evento) {
+                            mouseSobre = false;
+                            repaint();
+                        }
+                    });
         }
 
         @Override
         protected void paintComponent(Graphics grafico) {
             Graphics2D g2 = (Graphics2D) grafico.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
             int deslocamento = getModel().isPressed() ? 4 : 0;
             int alturaCorpo = getHeight() - 7;
 
@@ -251,8 +262,9 @@ public class TelaInicial extends JPanel {
             String texto = getText();
             g2.setFont(getFont());
             int xTexto = (getWidth() - g2.getFontMetrics().stringWidth(texto)) / 2;
-            int yTexto = (alturaCorpo - g2.getFontMetrics().getHeight()) / 2
-                    + g2.getFontMetrics().getAscent();
+            int yTexto =
+                    (alturaCorpo - g2.getFontMetrics().getHeight()) / 2
+                            + g2.getFontMetrics().getAscent();
             g2.setColor(new Color(42, 21, 27, 210));
             g2.drawString(texto, xTexto + 2, yTexto + 2);
             g2.setColor(getForeground());
@@ -263,19 +275,30 @@ public class TelaInicial extends JPanel {
         private Polygon criarFormaPixel(int x, int y, int largura, int altura, int corte) {
             return new Polygon(
                     new int[] {
-                        x + corte, x + largura - corte, x + largura, x + largura,
-                        x + largura - corte, x + corte, x, x
+                        x + corte,
+                        x + largura - corte,
+                        x + largura,
+                        x + largura,
+                        x + largura - corte,
+                        x + corte,
+                        x,
+                        x
                     },
                     new int[] {
-                        y, y, y + corte, y + altura - corte,
-                        y + altura, y + altura, y + altura - corte, y + corte
+                        y,
+                        y,
+                        y + corte,
+                        y + altura - corte,
+                        y + altura,
+                        y + altura,
+                        y + altura - corte,
+                        y + corte
                     },
-                    8
-            );
+                    8);
         }
     }
 
-    // Título desenhado em camadas para lembrar logotipos de RPGs 16-bit.
+    //Desenha o título mais de uma vez para criar sombra e contorno
     private static class TituloAnimado extends JComponent {
 
         private static final String TEXTO_TITULO = "CARLÃO";
@@ -294,16 +317,19 @@ public class TelaInicial extends JPanel {
         protected void paintComponent(Graphics grafico) {
             Graphics2D g2 = (Graphics2D) grafico.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setRenderingHint(
+                    RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
             int tamanhoFonte = Math.max(48, Math.min(80, getWidth() / 8));
             Font fonteTitulo = new Font("Georgia", Font.BOLD, tamanhoFonte);
-            GlyphVector glifo = fonteTitulo.createGlyphVector(g2.getFontRenderContext(), TEXTO_TITULO);
+            GlyphVector glifo =
+                    fonteTitulo.createGlyphVector(g2.getFontRenderContext(), TEXTO_TITULO);
             Rectangle2D limites = glifo.getVisualBounds();
             float x = (float) ((getWidth() - limites.getWidth()) / 2 - limites.getX());
             float y = (float) (82 + Math.sin(fase) * 4);
             Shape formaTitulo = glifo.getOutline(x, y);
-            Shape sombra = AffineTransform.getTranslateInstance(5, 7).createTransformedShape(formaTitulo);
+            Shape sombra =
+                    AffineTransform.getTranslateInstance(5, 7).createTransformedShape(formaTitulo);
 
             g2.setColor(new Color(20, 12, 22, 205));
             g2.fill(sombra);
@@ -313,7 +339,14 @@ public class TelaInicial extends JPanel {
             g2.setStroke(new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.setColor(new Color(247, 185, 65));
             g2.draw(formaTitulo);
-            g2.setPaint(new GradientPaint(0, y - tamanhoFonte, new Color(233, 118, 55), 0, y, new Color(143, 48, 42)));
+            g2.setPaint(
+                    new GradientPaint(
+                            0,
+                            y - tamanhoFonte,
+                            new Color(233, 118, 55),
+                            0,
+                            y,
+                            new Color(143, 48, 42)));
             g2.fill(formaTitulo);
 
             String subtitulo = "A LENDA DO CÂMPUS";

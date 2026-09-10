@@ -1,6 +1,6 @@
 package batalha;
 
-// Resultados possíveis de uma batalha
+//Possíveis resultados usados quando a batalha termina
 public enum ResultadoBatalha {
     VITORIA,
     DERROTA,

@@ -2,51 +2,86 @@ package personagens;
 
 import java.util.Random;
 
-// Professor usado como inimigo
+//Representa um professor que enfrenta o jogador
 public class Professor extends Personagem {
 
     private static final Random SORTEIO = new Random();
 
-    private int nivel;
-    private String caminhoImagem;
-    private Ataque[] ataques;
+    private final int nivel;
+    private final String caminhoImagem;
+    private final Ataque[] ataques;
 
     public Professor(String nome, int vidaMaxima, int ataque, int defesa) {
-        this(nome, vidaMaxima, ataque, defesa, "", new Ataque[] {
-            new Ataque("Ataque comum", 3),
-            new Ataque("Ataque forte", 6),
-            new Ataque("Ataque rápido", 4),
-            new Ataque("Ataque especial", 7)
-        });
+        this(
+                nome,
+                vidaMaxima,
+                ataque,
+                defesa,
+                "",
+                new Ataque[] {
+                    new Ataque("Ataque comum", 3),
+                    new Ataque("Ataque forte", 6),
+                    new Ataque("Ataque rápido", 4),
+                    new Ataque("Ataque especial", 7)
+                });
     }
 
-    public Professor(String nome, int vidaMaxima, int ataque, int defesa,
-            Ataque ataque1, Ataque ataque2) {
-        this(nome, vidaMaxima, ataque, defesa, "", new Ataque[] {
-            ataque1,
-            ataque2,
-            new Ataque("Ataque rápido", 4),
-            new Ataque("Ataque especial", 7)
-        });
+    public Professor(
+            String nome, int vidaMaxima, int ataque, int defesa, Ataque ataque1, Ataque ataque2) {
+        this(
+                nome,
+                vidaMaxima,
+                ataque,
+                defesa,
+                "",
+                new Ataque[] {
+                    ataque1,
+                    ataque2,
+                    new Ataque("Ataque rápido", 4),
+                    new Ataque("Ataque especial", 7)
+                });
     }
 
-    public Professor(String nome, int vidaMaxima, int ataque, int defesa,
-            Ataque ataque1, Ataque ataque2, Ataque ataque3, Ataque ataque4) {
-        this(nome, vidaMaxima, ataque, defesa, "",
-                new Ataque[] { ataque1, ataque2, ataque3, ataque4 });
+    public Professor(
+            String nome,
+            int vidaMaxima,
+            int ataque,
+            int defesa,
+            Ataque ataque1,
+            Ataque ataque2,
+            Ataque ataque3,
+            Ataque ataque4) {
+        this(
+                nome,
+                vidaMaxima,
+                ataque,
+                defesa,
+                "",
+                new Ataque[] {ataque1, ataque2, ataque3, ataque4});
     }
 
-    public Professor(String nome, int vidaMaxima, int ataque, int defesa,
-            String caminhoImagem, Ataque[] ataques) {
+    public Professor(
+            String nome,
+            int vidaMaxima,
+            int ataque,
+            int defesa,
+            String caminhoImagem,
+            Ataque[] ataques) {
         this(nome, 1, vidaMaxima, ataque, defesa, caminhoImagem, ataques);
     }
 
-    public Professor(String nome, int nivel, int vidaMaxima, int ataque,
-            int defesa, String caminhoImagem, Ataque[] ataques) {
+    public Professor(
+            String nome,
+            int nivel,
+            int vidaMaxima,
+            int ataque,
+            int defesa,
+            String caminhoImagem,
+            Ataque[] ataques) {
         super(nome, vidaMaxima, ataque, defesa);
         this.nivel = Math.max(1, Math.min(nivel, 4));
         this.caminhoImagem = caminhoImagem;
-        this.ataques = ataques;
+        this.ataques = ataques.clone();
         ajustarNivelAtaques();
     }
 
@@ -59,7 +94,7 @@ public class Professor extends Personagem {
     }
 
     public Ataque[] getAtaques() {
-        return ataques;
+        return ataques.clone();
     }
 
     public Ataque getAtaque(int indice) {
@@ -67,6 +102,7 @@ public class Professor extends Personagem {
     }
 
     private void ajustarNivelAtaques() {
+        //O nível do professor também aumenta o nível dos golpes dele
         for (Ataque ataque : ataques) {
             ataque.ajustarNivel(nivel);
         }
@@ -82,6 +118,7 @@ public class Professor extends Personagem {
         }
 
         int quantidadeSemCura = 0;
+        //Conta só os golpes que causam dano quando a cura não pode ser usada
         for (Ataque ataque : ataques) {
             if (!ataque.isCura()) {
                 quantidadeSemCura++;
@@ -111,6 +148,7 @@ public class Professor extends Personagem {
 
         int chance = 20;
         if (getVida() * 2 <= getVidaMaxima()) {
+            //Com metade da vida a chance de defender fica maior
             chance = 35;
         }
         return SORTEIO.nextInt(100) < chance;

@@ -1,5 +1,14 @@
 package mapa;
 
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+import personagens.BancoDeProfessores;
+import personagens.Jogador;
+import personagens.Professor;
+
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -20,23 +29,18 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+
 import javax.imageio.ImageIO;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-import personagens.BancoDeProfessores;
-import personagens.Jogador;
-import personagens.Professor;
 
-public class MapaTiled {
+//Lê o arquivo do Tiled e prepara o mapa para ser desenhado
+public final class MapaTiled {
     private static final int ALTURA_PROFESSOR_MAPA = 150;
 
-    private final List<TilesetInfo> tilesets =new ArrayList<>();
-    private final List<Shape> colisoes =new ArrayList<>();
-    private final List<TriggerProfessor> professores =new ArrayList<>();
+    private final List<TilesetInfo> tilesets = new ArrayList<>();
+    private final List<Shape> colisoes = new ArrayList<>();
+    private final List<TriggerProfessor> professores = new ArrayList<>();
     private final List<ProfessorVisual> professoresVisuais = new ArrayList<>();
     private BufferedImage imagemMapa;
     private int colunas;
@@ -49,40 +53,42 @@ public class MapaTiled {
     private int spawnY = 500;
     private boolean temSpawn = false;
     private Path caminhoTmx;
+
     public MapaTiled(String arquivo) {
         carregar(arquivo);
     }
+
     private void carregar(String arquivo) {
         try {
-            caminhoTmx =Paths.get(arquivo).toAbsolutePath().normalize();
-            DocumentBuilderFactory factory =DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder =factory.newDocumentBuilder();
-            Document doc =builder.parse(caminhoTmx.toFile());
+            //O TMX é um arquivo XML com as camadas e objetos do mapa
+            caminhoTmx = Paths.get(arquivo).toAbsolutePath().normalize();
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(caminhoTmx.toFile());
             doc.getDocumentElement().normalize();
-            Element mapa =doc.getDocumentElement()
-            ;
-            colunas =inteiro(mapa,"width",0);
-            linhas =inteiro(mapa,"height",0);
-            tileWidth =inteiro(mapa,"tilewidth",32);
-            tileHeight =inteiro(mapa,"tileheight",32);
+            Element mapa = doc.getDocumentElement();
+            colunas = inteiro(mapa, "width", 0);
+            linhas = inteiro(mapa, "height", 0);
+            tileWidth = inteiro(mapa, "tilewidth", 32);
+            tileHeight = inteiro(mapa, "tileheight", 32);
             larguraPixels = colunas * tileWidth;
-            alturaPixels =linhas * tileHeight;
+            alturaPixels = linhas * tileHeight;
 
             carregarTilesets(mapa);
 
-            imagemMapa =new BufferedImage(larguraPixels, alturaPixels,BufferedImage.TYPE_INT_ARGB);
-            Graphics2D g2 =imagemMapa.createGraphics();
-            NodeList filhos =mapa.getChildNodes();
-            for (int i = 0;i < filhos.getLength(); i++) {
+            imagemMapa =
+                    new BufferedImage(larguraPixels, alturaPixels, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = imagemMapa.createGraphics();
+            NodeList filhos = mapa.getChildNodes();
+            for (int i = 0; i < filhos.getLength(); i++) {
                 Node no = filhos.item(i);
 
                 if (!(no instanceof Element)) {
                     continue;
                 }
-                Element elemento =
-                        (Element) no;
+                Element elemento = (Element) no;
                 if (elemento.getTagName().equals("layer")) {
-                    desenharCamada(elemento,g2);
+                    desenharCamada(elemento, g2);
                 }
                 if (elemento.getTagName().equals("objectgroup")) {
                     carregarCamadaObjetos(elemento);
@@ -90,50 +96,47 @@ public class MapaTiled {
             }
 
             g2.dispose();
-            System.out.println("Mapa carregado: "+ larguraPixels+ " x "+ alturaPixels);
-            System.out.println("Colisoes: "+ colisoes.size());
-            System.out.println("Professores: "+ professores.size());
+            System.out.println("Mapa carregado: " + larguraPixels + " x " + alturaPixels);
+            System.out.println("Colisoes: " + colisoes.size());
+            System.out.println("Professores: " + professores.size());
 
         } catch (Exception e) {
-            throw new RuntimeException("Erro ao carregar mapa Tiled: "+ arquivo,e);
+            throw new RuntimeException("Erro ao carregar mapa Tiled: " + arquivo, e);
         }
-
     }
 
-    // Carrega as imagens usadas nas camadas do mapa.
-    private void carregarTilesets(Element mapa)
-        throws Exception {
-        NodeList lista =mapa.getElementsByTagName("tileset");
+    //Carrega as imagens usadas nas camadas do mapa
+    private void carregarTilesets(Element mapa) throws Exception {
+        NodeList lista = mapa.getElementsByTagName("tileset");
 
-        for (int i = 0;i < lista.getLength(); i++) {
-            Element ts =(Element) lista.item(i);
+        for (int i = 0; i < lista.getLength(); i++) {
+            Element ts = (Element) lista.item(i);
             TilesetInfo info = new TilesetInfo();
 
-            info.firstGid=inteiro(ts,"firstgid",0);
-            info.tileWidth=inteiro(ts,"tilewidth",tileWidth);
-            info.tileHeight=inteiro(ts,"tileheight",tileHeight);
-            info.tileCount =inteiro(ts,"tilecount",0);
-            info.columns=inteiro(ts,"columns",1);
-            info.spacing =inteiro(ts,"spacing",0);
-            info.margin=inteiro(ts,"margin",0);
+            info.firstGid = inteiro(ts, "firstgid", 0);
+            info.tileWidth = inteiro(ts, "tilewidth", tileWidth);
+            info.tileHeight = inteiro(ts, "tileheight", tileHeight);
+            info.tileCount = inteiro(ts, "tilecount", 0);
+            info.columns = inteiro(ts, "columns", 1);
+            info.spacing = inteiro(ts, "spacing", 0);
+            info.margin = inteiro(ts, "margin", 0);
 
-            Element imagem=filhoDireto(ts,"image");
+            Element imagem = filhoDireto(ts, "image");
             if (imagem == null) {
-                throw new IllegalStateException("Tileset sem imagem: "+ ts.getAttribute("name"));
+                throw new IllegalStateException("Tileset sem imagem: " + ts.getAttribute("name"));
             }
-            String source=imagem.getAttribute("source");
+            String source = imagem.getAttribute("source");
             info.nomeProfessor = nomeProfessorPorSource(source);
-            Path caminhoImagem =caminhoTmx.getParent().resolve(source).normalize();
+            Path caminhoImagem = caminhoTmx.getParent().resolve(source).normalize();
 
             if (!caminhoImagem.toFile().exists()) {
-                throw new IllegalStateException("Imagem nao encontrada: "+ caminhoImagem+ "\nsource no TMX: "+ source);
+                throw new IllegalStateException(
+                        "Imagem nao encontrada: " + caminhoImagem + "\nsource no TMX: " + source);
             }
-            info.image =ImageIO.read(caminhoImagem.toFile());
+            info.image = ImageIO.read(caminhoImagem.toFile());
             tilesets.add(info);
         }
-        tilesets.sort(
-                Comparator.comparingInt(t -> t.firstGid)
-        );
+        tilesets.sort(Comparator.comparingInt(t -> t.firstGid));
     }
 
     private String nomeProfessorPorSource(String source) {
@@ -155,61 +158,63 @@ public class MapaTiled {
         }
     }
 
-    // Desenha uma camada do Tiled por vez.
-    private void desenharCamada(Element layer,Graphics2D g2) {
-        if (layer.hasAttribute("visible")&& layer.getAttribute("visible").equals("0")) {
+    //Desenha uma camada do Tiled por vez
+    private void desenharCamada(Element layer, Graphics2D g2) {
+        if (layer.hasAttribute("visible") && layer.getAttribute("visible").equals("0")) {
             return;
         }
-        Element data=filhoDireto( layer,"data");
+        Element data = filhoDireto(layer, "data");
         if (data == null) {
             return;
         }
-        String encoding=data.getAttribute( "encoding");
+        String encoding = data.getAttribute("encoding");
         if (!encoding.equals("csv")) {
-            throw new IllegalStateException("Camada "+ layer.getAttribute("name")+ " nao esta em CSV.");
+            throw new IllegalStateException(
+                    "Camada " + layer.getAttribute("name") + " nao esta em CSV.");
         }
-        int larguraLayer=inteiro(layer,"width",colunas);
-        double offsetX=decimal(layer,"offsetx",0);
-        double offsetY=decimal(layer,"offsety",0);
-        float opacity =(float) decimal(layer,"opacity",1);
-        Composite compositeAnterior =g2.getComposite();
+        int larguraLayer = inteiro(layer, "width", colunas);
+        double offsetX = decimal(layer, "offsetx", 0);
+        double offsetY = decimal(layer, "offsety", 0);
+        float opacity = (float) decimal(layer, "opacity", 1);
+        Composite compositeAnterior = g2.getComposite();
 
         if (opacity < 1.0f) {
-            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER,opacity));
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opacity));
         }
-        String[] valores=data.getTextContent().trim().split(",");
+        String[] valores = data.getTextContent().trim().split(",");
         int indice = 0;
 
         for (String valor : valores) {
-            String limpo=valor.trim();
+            String limpo = valor.trim();
             if (limpo.isEmpty()) {
                 continue;
             }
             long gidBruto = Long.parseLong(limpo);
-            int gid =(int) (gidBruto & 0x1FFFFFFFL);
-            int linha =indice/ larguraLayer;
-            int coluna =indice % larguraLayer; indice++;
+            //Remove os bits que o Tiled usa para indicar giro do tile
+            int gid = (int) (gidBruto & 0x1FFFFFFFL);
+            int linha = indice / larguraLayer;
+            int coluna = indice % larguraLayer;
+            indice++;
             if (gid == 0) {
                 continue;
             }
-            TilesetInfo ts =encontrarTileset(gid);
+            TilesetInfo ts = encontrarTileset(gid);
             if (ts == null) {
                 continue;
             }
 
-
-            int x=(int) Math.round(coluna * tileWidth + offsetX);
-            int y=(int) Math.round(linha * tileHeight+ offsetY);
-            desenharTile(g2,ts,gid,x, y);
+            int x = (int) Math.round(coluna * tileWidth + offsetX);
+            int y = (int) Math.round(linha * tileHeight + offsetY);
+            desenharTile(g2, ts, gid, x, y);
         }
         g2.setComposite(compositeAnterior);
     }
 
-    private void desenharTile(Graphics2D g2,TilesetInfo ts,int gid,int x,int y) {
-        int localId =gid - ts.firstGid;
-        // Os professores usam uma imagem inteira, não uma parte do tileset.
+    private void desenharTile(Graphics2D g2, TilesetInfo ts, int gid, int x, int y) {
+        int localId = gid - ts.firstGid;
+        //Os professores usam uma imagem inteira em vez de um pedaço do tileset
 
-        if (ts.tileCount == 1&& ts.columns == 1) {
+        if (ts.tileCount == 1 && ts.columns == 1) {
             int larguraOriginal = ts.image.getWidth();
             int alturaOriginal = ts.image.getHeight();
             double escala = (double) ALTURA_PROFESSOR_MAPA / alturaOriginal;
@@ -217,39 +222,28 @@ public class MapaTiled {
             int xDesenho = x + (tileWidth - largura) / 2;
             int yDesenho = y + tileHeight - ALTURA_PROFESSOR_MAPA;
             if (ts.nomeProfessor != null) {
-                Professor professor = BancoDeProfessores.buscarPorNome(
-                        ts.nomeProfessor);
+                Professor professor = BancoDeProfessores.buscarPorNome(ts.nomeProfessor);
                 int nivel = professor == null ? 1 : professor.getNivel();
-                professoresVisuais.add(new ProfessorVisual(
-                        ts.nomeProfessor,
-                        xDesenho,
-                        yDesenho,
-                        largura,
-                        nivel));
+                professoresVisuais.add(
+                        new ProfessorVisual(ts.nomeProfessor, xDesenho, yDesenho, largura, nivel));
             }
-            g2.drawImage(
-                    ts.image,
-                    xDesenho,
-                    yDesenho,
-                    largura,
-                    ALTURA_PROFESSOR_MAPA,
-                    null);
+            g2.drawImage(ts.image, xDesenho, yDesenho, largura, ALTURA_PROFESSOR_MAPA, null);
             return;
         }
-        // Tiles comuns de 32 por 32 pixels.
-        int colunaTile =localId% ts.columns;
-        int linhaTile =localId/ ts.columns;
-        int sx1 =ts.margin + colunaTile* (ts.tileWidth + ts.spacing);
-        int sy1=ts.margin + linhaTile* (ts.tileHeight+ ts.spacing);
-        int sx2 =sx1+ ts.tileWidth;
-        int sy2= sy1+ ts.tileHeight;
+        //Os outros tiles usam apenas um quadrado da imagem
+        int colunaTile = localId % ts.columns;
+        int linhaTile = localId / ts.columns;
+        int sx1 = ts.margin + colunaTile * (ts.tileWidth + ts.spacing);
+        int sy1 = ts.margin + linhaTile * (ts.tileHeight + ts.spacing);
+        int sx2 = sx1 + ts.tileWidth;
+        int sy2 = sy1 + ts.tileHeight;
 
-        g2.drawImage( ts.image, x, y, x + ts.tileWidth,y + ts.tileHeight, sx1,sy1, sx2,sy2,null);
+        g2.drawImage(ts.image, x, y, x + ts.tileWidth, y + ts.tileHeight, sx1, sy1, sx2, sy2, null);
     }
 
     private TilesetInfo encontrarTileset(int gid) {
         TilesetInfo resposta = null;
-        for (TilesetInfo ts :tilesets) {
+        for (TilesetInfo ts : tilesets) {
             if (gid >= ts.firstGid) {
                 resposta = ts;
             } else {
@@ -261,81 +255,83 @@ public class MapaTiled {
         return resposta;
     }
 
-
     private void carregarCamadaObjetos(Element grupo) {
-        String nomeGrupo =normalizar(grupo.getAttribute("name"));
-        NodeList objetos= grupo.getElementsByTagName( "object");
+        String nomeGrupo = normalizar(grupo.getAttribute("name"));
+        NodeList objetos = grupo.getElementsByTagName("object");
 
-        for (int i = 0;i < objetos.getLength();i++) {
-            Element objeto=(Element) objetos.item(i);
-            // Prédios, árvores e limites bloqueiam a passagem.
-            if (nomeGrupo.equals("telhados e arvores")||nomeGrupo.equals("limite")||nomeGrupo.equals("colisoes")) {
-                Shape forma=criarForma(objeto);
+        for (int i = 0; i < objetos.getLength(); i++) {
+            Element objeto = (Element) objetos.item(i);
+            //Prédios, árvores e limites bloqueiam a passagem
+            if (nomeGrupo.equals("telhados e arvores")
+                    || nomeGrupo.equals("limite")
+                    || nomeGrupo.equals("colisoes")) {
+                Shape forma = criarForma(objeto);
                 if (forma != null) {
-                    colisoes.add(forma );
+                    colisoes.add(forma);
                 }
             }
 
-            if (nomeGrupo.equals("camada de objetos 1")||nomeGrupo.equals("professores")) {
-                Shape forma =criarForma(objeto);
+            if (nomeGrupo.equals("camada de objetos 1") || nomeGrupo.equals("professores")) {
+                Shape forma = criarForma(objeto);
                 if (forma != null) {
-                    String nome =objeto.getAttribute( "name").trim();
-                    professores.add(new TriggerProfessor(nome,forma));
+                    String nome = objeto.getAttribute("name").trim();
+                    professores.add(new TriggerProfessor(nome, forma));
                 }
             }
             if (nomeGrupo.equals("spawn")) {
-                spawnX=(int) Math.round(decimal(objeto,"x",500));
-            spawnY=(int) Math.round(decimal(objeto,"y",500));
+                spawnX = (int) Math.round(decimal(objeto, "x", 500));
+                spawnY = (int) Math.round(decimal(objeto, "y", 500));
 
-                    temSpawn = true;
+                temSpawn = true;
             }
         }
     }
 
-
-    // Cria as áreas de colisão desenhadas no Tiled.
+    //Cria as áreas de colisão desenhadas no Tiled
     private Shape criarForma(Element objeto) {
-        double x =decimal(objeto, "x",0);
-        double y =decimal(objeto,"y",0);
-        double width =decimal(objeto,"width",0);
-        double height =decimal(objeto,"height",0);
-        double rotation=decimal(objeto,"rotation",0);
+        double x = decimal(objeto, "x", 0);
+        double y = decimal(objeto, "y", 0);
+        double width = decimal(objeto, "width", 0);
+        double height = decimal(objeto, "height", 0);
+        double rotation = decimal(objeto, "rotation", 0);
 
         Shape forma;
-        Element polygon =filhoDireto(objeto, "polygon");
+        Element polygon = filhoDireto(objeto, "polygon");
         if (polygon != null) {
-            String pontosTexto =polygon.getAttribute( "points").trim();
+            String pontosTexto = polygon.getAttribute("points").trim();
             if (pontosTexto.isEmpty()) {
                 return null;
             }
-            String[] pontos=pontosTexto.split("\\s+");
-            Path2D.Double caminho=new Path2D.Double(Path2D.WIND_EVEN_ODD);
-            for (int i = 0;i < pontos.length;i++) {
-                String[] partes =pontos[i].split(",");
-                double px=x+ Double.parseDouble(partes[0]);
-                double py =y+ Double.parseDouble(partes[1]);
+            String[] pontos = pontosTexto.split("\\s+");
+            Path2D.Double caminho = new Path2D.Double(Path2D.WIND_EVEN_ODD);
+            for (int i = 0; i < pontos.length; i++) {
+                String[] partes = pontos[i].split(",");
+                double px = x + Double.parseDouble(partes[0]);
+                double py = y + Double.parseDouble(partes[1]);
                 if (i == 0) {
-                    caminho.moveTo(px,py);
+                    caminho.moveTo(px, py);
                 } else {
                     caminho.lineTo(px, py);
                 }
             }
             caminho.closePath();
             forma = caminho;
-        } else if (width > 0&& height > 0) {
-            forma =new Rectangle2D.Double(x,y,width,height);
+        } else if (width > 0 && height > 0) {
+            forma = new Rectangle2D.Double(x, y, width, height);
         } else {
             return null;
         }
         if (rotation != 0) {
-            AffineTransform rotacao=AffineTransform.getRotateInstance(Math.toRadians(rotation),x,y);
-            forma=rotacao.createTransformedShape(forma);
+            //Mantém a rotação que foi configurada no editor Tiled
+            AffineTransform rotacao =
+                    AffineTransform.getRotateInstance(Math.toRadians(rotation), x, y);
+            forma = rotacao.createTransformedShape(forma);
         }
         return forma;
     }
 
     public boolean colide(Rectangle2D hitbox) {
-        for (Shape colisao :colisoes) {
+        for (Shape colisao : colisoes) {
             if (colisao.intersects(hitbox)) {
                 return true;
             }
@@ -344,8 +340,7 @@ public class MapaTiled {
     }
 
     public boolean colideProfessor(Rectangle2D hitbox) {
-        for (TriggerProfessor professor :
-                professores) {
+        for (TriggerProfessor professor : professores) {
             if (professor.intersecta(hitbox)) {
 
                 return true;
@@ -354,10 +349,8 @@ public class MapaTiled {
         return false;
     }
 
-
-    public TriggerProfessor procurarProfessor(
-            Rectangle2D areaInteracao) {
-        for (TriggerProfessor professor :professores) {
+    public TriggerProfessor procurarProfessor(Rectangle2D areaInteracao) {
+        for (TriggerProfessor professor : professores) {
             if (professor.intersecta(areaInteracao)) {
                 return professor;
             }
@@ -366,24 +359,20 @@ public class MapaTiled {
         return null;
     }
 
-    public void desenhar(Graphics2D g2,int cameraX,int cameraY) {
-        g2.drawImage(imagemMapa,-cameraX,-cameraY,null);
+    public void desenhar(Graphics2D g2, int cameraX, int cameraY) {
+        g2.drawImage(imagemMapa, -cameraX, -cameraY, null);
     }
 
     public void desenharIndicadoresProgresso(
             Graphics2D grafico, int cameraX, int cameraY, Jogador jogador) {
         Graphics2D g2 = (Graphics2D) grafico.create();
         g2.translate(-cameraX, -cameraY);
-        g2.setRenderingHint(
-                RenderingHints.KEY_ANTIALIASING,
-                RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setFont(new Font(Font.MONOSPACED, Font.BOLD, 11));
 
         for (ProfessorVisual professor : professoresVisuais) {
             boolean vencido = jogador.venceuProfessor(professor.nome);
-            String texto = vencido
-                    ? "VENCIDO"
-                    : "NÍVEL " + professor.nivel;
+            String texto = vencido ? "VENCIDO" : "NÍVEL " + professor.nivel;
             FontMetrics metricas = g2.getFontMetrics();
             int espacoIcone = vencido ? 30 : 20;
             int largura = metricas.stringWidth(texto) + espacoIcone;
@@ -391,9 +380,7 @@ public class MapaTiled {
             int x = professor.x + (professor.largura - largura) / 2;
             int y = professor.y - altura - 8;
 
-            Color destaque = vencido
-                    ? new Color(61, 190, 111)
-                    : corDoNivel(professor.nivel);
+            Color destaque = vencido ? new Color(61, 190, 111) : corDoNivel(professor.nivel);
             g2.setColor(new Color(24, 14, 22, 190));
             g2.fillRect(x + 3, y + 4, largura, altura);
             g2.setColor(new Color(47, 24, 30, 240));
@@ -403,16 +390,14 @@ public class MapaTiled {
             g2.drawRect(x, y, largura - 1, altura - 1);
             g2.setColor(new Color(255, 238, 190));
             if (vencido) {
-                g2.setStroke(new BasicStroke(
-                        2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g2.drawLine(x + 8, y + 12, x + 12, y + 16);
                 g2.drawLine(x + 12, y + 16, x + 19, y + 8);
             }
             g2.drawString(
                     texto,
                     x + (vencido ? 23 : 10),
-                    y + (altura - metricas.getHeight()) / 2
-                            + metricas.getAscent());
+                    y + (altura - metricas.getHeight()) / 2 + metricas.getAscent());
         }
         g2.dispose();
     }
@@ -430,22 +415,22 @@ public class MapaTiled {
         return new Color(155, 40, 49);
     }
 
-    // H mostra as áreas de colisão para ajudar nos testes.
-    public void desenharDebug(Graphics2D g2,int cameraX,int cameraY) {
-        AffineTransform transformAnterior=g2.getTransform();
-        Stroke strokeAnterior=g2.getStroke();
-        g2.translate(-cameraX,-cameraY);
+    //A tecla H mostra as áreas de colisão para ajudar nos testes
+    public void desenharDebug(Graphics2D g2, int cameraX, int cameraY) {
+        AffineTransform transformAnterior = g2.getTransform();
+        Stroke strokeAnterior = g2.getStroke();
+        g2.translate(-cameraX, -cameraY);
         g2.setStroke(new BasicStroke(2f));
 
-
-        // Vermelho: prédios e árvores.
-        g2.setColor(new Color( 255, 0,0,90));
-        for (Shape colisao :colisoes) {g2.fill(colisao);g2.draw(colisao);
+        //Vermelho mostra os prédios e as árvores
+        g2.setColor(new Color(255, 0, 0, 90));
+        for (Shape colisao : colisoes) {
+            g2.fill(colisao);
+            g2.draw(colisao);
         }
-        // Azul: área ocupada pelos professores.
-        g2.setColor(new Color(0,100,255,90)
-        );
-        for (TriggerProfessor professor :professores) {
+        //Azul mostra a área ocupada pelos professores
+        g2.setColor(new Color(0, 100, 255, 90));
+        for (TriggerProfessor professor : professores) {
             g2.fill(professor.getArea());
             g2.draw(professor.getArea());
         }
@@ -456,9 +441,11 @@ public class MapaTiled {
     public int getLarguraPixels() {
         return larguraPixels;
     }
+
     public int getAlturaPixels() {
         return alturaPixels;
     }
+
     public int getSpawnX() {
         return spawnX;
     }
@@ -471,69 +458,38 @@ public class MapaTiled {
         return temSpawn;
     }
 
-    private static Element filhoDireto(
-            Element pai,
-            String tag) {
-        NodeList filhos =
-                pai.getChildNodes();
-        for (int i = 0;
-             i < filhos.getLength();
-             i++) {
+    private static Element filhoDireto(Element pai, String tag) {
+        NodeList filhos = pai.getChildNodes();
+        for (int i = 0; i < filhos.getLength(); i++) {
 
-            Node no =
-                    filhos.item(i);
-            if (no instanceof Element
-                    &&
-                ((Element) no)
-                    .getTagName()
-                    .equals(tag)) {
+            Node no = filhos.item(i);
+            if (no instanceof Element && ((Element) no).getTagName().equals(tag)) {
 
                 return (Element) no;
             }
         }
         return null;
     }
-    private static int inteiro(
-            Element e,
-            String atributo,
-            int padrao) {
-        if (!e.hasAttribute(atributo)
-                ||
-            e.getAttribute(atributo).trim()
-                    .isEmpty()) {
+
+    private static int inteiro(Element e, String atributo, int padrao) {
+        if (!e.hasAttribute(atributo) || e.getAttribute(atributo).trim().isEmpty()) {
 
             return padrao;
         }
-        return Integer.parseInt(
-                e.getAttribute(
-                        atributo
-                )
-        );
+        return Integer.parseInt(e.getAttribute(atributo));
     }
-    private static double decimal(
-            Element e,
-            String atributo,
-            double padrao) {
-        if (!e.hasAttribute(atributo)
-                ||
-            e.getAttribute(atributo).trim()
-                    .isEmpty()) {
+
+    private static double decimal(Element e, String atributo, double padrao) {
+        if (!e.hasAttribute(atributo) || e.getAttribute(atributo).trim().isEmpty()) {
             return padrao;
         }
-        return Double.parseDouble(
-                e.getAttribute(
-                        atributo
-                )
-        );
+        return Double.parseDouble(e.getAttribute(atributo));
     }
-    private static String normalizar(
-            String texto) {
-        return texto
-                .trim()
-                .toLowerCase(
-                        Locale.ROOT
-                );
+
+    private static String normalizar(String texto) {
+        return texto.trim().toLowerCase(Locale.ROOT);
     }
+
     private static class TilesetInfo {
         int firstGid;
         int tileWidth;
@@ -547,11 +503,11 @@ public class MapaTiled {
     }
 
     private static class ProfessorVisual {
-        String nome;
-        int x;
-        int y;
-        int largura;
-        int nivel;
+        final String nome;
+        final int x;
+        final int y;
+        final int largura;
+        final int nivel;
 
         ProfessorVisual(String nome, int x, int y, int largura, int nivel) {
             this.nome = nome;
@@ -561,5 +517,4 @@ public class MapaTiled {
             this.nivel = nivel;
         }
     }
-
 }

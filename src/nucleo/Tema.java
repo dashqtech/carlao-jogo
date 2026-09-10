@@ -4,16 +4,16 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+
 import javax.swing.JPanel;
 
-// Componentes visuais compartilhados pelos menus do jogo.
+//Cores e painéis que se repetem nas telas do jogo
 final class Tema {
 
     static final Color TEXTO = new Color(245, 247, 255);
     static final Color TEXTO_SECUNDARIO = new Color(180, 188, 211);
 
-    private Tema() {
-    }
+    private Tema() {}
 
     static class PainelGradiente extends JPanel {
 
@@ -34,12 +34,12 @@ final class Tema {
 
         @Override
         protected void paintComponent(Graphics grafico) {
+            //Desenha o fundo em degradê antes dos outros componentes
             Graphics2D g2 = (Graphics2D) grafico.create();
             g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-            java.awt.GradientPaint gradiente = new java.awt.GradientPaint(
-                    0, 0, corSuperior,
-                    getWidth(), getHeight(), corInferior
-            );
+            java.awt.GradientPaint gradiente =
+                    new java.awt.GradientPaint(
+                            0, 0, corSuperior, getWidth(), getHeight(), corInferior);
             g2.setPaint(gradiente);
             g2.fillRect(0, 0, getWidth(), getHeight());
 
@@ -51,5 +51,4 @@ final class Tema {
             g2.dispose();
         }
     }
-
 }

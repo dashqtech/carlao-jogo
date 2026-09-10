@@ -9,7 +9,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Image;
 import java.awt.Insets;
 import java.awt.Polygon;
 import java.awt.RenderingHints;
@@ -18,6 +17,7 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -28,13 +28,11 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
-// Tela mostrada no fim da partida.
+//Mostra derrota, vitória ou a conclusão do jogo
 public class TelaFinal extends Tema.PainelGradiente {
 
-    private static final String CAMINHO_FUNDO_DERROTA =
-            "assets/images/tela_derrota_sala.png";
-    private static final String CAMINHO_FUNDO_VITORIA =
-            "assets/images/tela_vitoria_campus.png";
+    private static final String CAMINHO_FUNDO_DERROTA = "assets/images/tela_derrota_sala.png";
+    private static final String CAMINHO_FUNDO_VITORIA = "assets/images/tela_vitoria_campus.png";
     private static final String CAMINHO_FUNDO_CONCLUSAO =
             "assets/images/tela_conclusao_graduacao.png";
     private static final Color VERMELHO_DERROTA = new Color(224, 54, 62);
@@ -64,12 +62,15 @@ public class TelaFinal extends Tema.PainelGradiente {
         fundoVitoria = carregarFundoVitoria();
         fundoConclusao = carregarFundoConclusao();
         setLayout(new GridBagLayout());
-        animacaoConclusao = new Timer(40, evento -> {
-            if (fundoConclusaoAtivo) {
-                faseConclusao += 0.04;
-                repaint();
-            }
-        });
+        animacaoConclusao =
+                new Timer(
+                        40,
+                        evento -> {
+                            if (fundoConclusaoAtivo) {
+                                faseConclusao += 0.04;
+                                repaint();
+                            }
+                        });
         animacaoConclusao.setCoalesce(true);
 
         cartao = new CartaoResultado();
@@ -104,33 +105,34 @@ public class TelaFinal extends Tema.PainelGradiente {
 
         continuar = new BotaoResultado("CONTINUAR", new Color(37, 174, 117));
         configurarTamanho(continuar, 380, 52);
-        continuar.addActionListener(evento -> {
-            animacaoConclusao.stop();
-            janela.continuarDepoisDoResultado(venceu);
-        });
+        continuar.addActionListener(
+                evento -> {
+                    animacaoConclusao.stop();
+                    janela.continuarDepoisDoResultado(venceu);
+                });
         cartao.add(continuar);
         cartao.add(Box.createVerticalStrut(12));
 
         voltarAoMenu = new BotaoResultado("VOLTAR AO MENU", new Color(55, 61, 82));
         configurarTamanho(voltarAoMenu, 380, 48);
-        voltarAoMenu.addActionListener(evento -> {
-            animacaoConclusao.stop();
-            janela.voltarAoMenu();
-        });
+        voltarAoMenu.addActionListener(
+                evento -> {
+                    animacaoConclusao.stop();
+                    janela.voltarAoMenu();
+                });
         cartao.add(voltarAoMenu);
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(20, 20, 20, 20);
         add(cartao, gbc);
-
     }
 
     public void mostrarResultado(boolean venceu, String nomeJogador) {
         mostrarResultado(venceu, nomeJogador, null);
     }
 
-    public void mostrarResultado(
-            boolean venceu, String nomeJogador, String detalhePersonalizado) {
+    public void mostrarResultado(boolean venceu, String nomeJogador, String detalhePersonalizado) {
+        //Escolhe os textos e as cores de acordo com o resultado
         if (!venceu) {
             mostrarDerrota(null);
             return;
@@ -142,9 +144,10 @@ public class TelaFinal extends Tema.PainelGradiente {
         setCores(new Color(10, 73, 54), new Color(12, 25, 38));
         mensagem.setText("APROVADO!");
         mensagem.setForeground(new Color(94, 224, 157));
-        detalhe.setText(detalhePersonalizado == null
-                ? "Parabéns, " + nomeJogador + ". O professor foi derrotado!"
-                : detalhePersonalizado);
+        detalhe.setText(
+                detalhePersonalizado == null
+                        ? "Parabéns, " + nomeJogador + ". O professor foi derrotado!"
+                        : detalhePersonalizado);
         continuar.setText("CONTINUAR EXPLORANDO");
         continuar.setCorBase(new Color(37, 174, 117));
     }
@@ -152,9 +155,10 @@ public class TelaFinal extends Tema.PainelGradiente {
     public void mostrarDerrota(String nomeProfessor) {
         prepararTela(true);
         venceu = false;
-        categoria.setText(nomeProfessor == null
-                ? "FIM DA BATALHA"
-                : "DERROTADO POR " + nomeProfessor.toUpperCase());
+        categoria.setText(
+                nomeProfessor == null
+                        ? "FIM DA BATALHA"
+                        : "DERROTADO POR " + nomeProfessor.toUpperCase());
         mensagem.setText("DERROTA");
         mensagem.setForeground(VERMELHO_DERROTA);
         detalhe.setForeground(new Color(255, 219, 220));
@@ -166,19 +170,21 @@ public class TelaFinal extends Tema.PainelGradiente {
     public void mostrarVitoria(String nomeProfessor, String nomeAtaque) {
         prepararTela(false);
         venceu = true;
-        categoria.setText(nomeAtaque == null
-                ? "BATALHA CONCLUÍDA"
-                : "NOVO GOLPE: " + nomeAtaque.toUpperCase());
+        categoria.setText(
+                nomeAtaque == null
+                        ? "BATALHA CONCLUÍDA"
+                        : "NOVO GOLPE: " + nomeAtaque.toUpperCase());
         mensagem.setText("VITÓRIA");
         mensagem.setForeground(VERDE_VITORIA);
         detalhe.setForeground(new Color(220, 255, 226));
-        detalhe.setText("\"Carlão venceu " + nomeProfessor
-                + " e continua seu caminho até a graduação.\"");
+        detalhe.setText(
+                "\"Carlão venceu " + nomeProfessor + " e continua seu caminho até a graduação.\"");
         continuar.setText("CONTINUAR CAMINHO");
         continuar.setCorBase(new Color(31, 139, 77));
     }
 
     public void mostrarVitoriaFinal(String nomeJogador, int totalProfessores) {
+        //Usa uma tela diferente quando todos os professores foram vencidos
         prepararTela(false);
         fundoVitoriaAtivo = false;
         fundoConclusaoAtivo = true;
@@ -209,15 +215,9 @@ public class TelaFinal extends Tema.PainelGradiente {
         cartao.setConclusao(false);
         mensagem.setFont(new Font("Monospaced", Font.BOLD, 52));
         detalhe.setFont(new Font("Monospaced", Font.BOLD, 16));
-        categoria.setForeground(derrota
-                ? new Color(224, 174, 178)
-                : Tema.TEXTO_SECUNDARIO);
-        detalhe.setForeground(derrota
-                ? new Color(255, 219, 220)
-                : Tema.TEXTO_SECUNDARIO);
-        voltarAoMenu.setCorBase(derrota
-                ? new Color(73, 37, 47)
-                : new Color(55, 61, 82));
+        categoria.setForeground(derrota ? new Color(224, 174, 178) : Tema.TEXTO_SECUNDARIO);
+        detalhe.setForeground(derrota ? new Color(255, 219, 220) : Tema.TEXTO_SECUNDARIO);
+        voltarAoMenu.setCorBase(derrota ? new Color(73, 37, 47) : new Color(55, 61, 82));
         repaint();
     }
 
@@ -250,8 +250,8 @@ public class TelaFinal extends Tema.PainelGradiente {
         try {
             return ImageIO.read(new File(CAMINHO_FUNDO_DERROTA));
         } catch (IOException excecao) {
-            System.err.println("Não foi possível carregar o fundo de derrota: "
-                    + CAMINHO_FUNDO_DERROTA);
+            System.err.println(
+                    "Não foi possível carregar o fundo de derrota: " + CAMINHO_FUNDO_DERROTA);
             return null;
         }
     }
@@ -260,8 +260,8 @@ public class TelaFinal extends Tema.PainelGradiente {
         try {
             return ImageIO.read(new File(CAMINHO_FUNDO_VITORIA));
         } catch (IOException excecao) {
-            System.err.println("Não foi possível carregar o fundo de vitória: "
-                    + CAMINHO_FUNDO_VITORIA);
+            System.err.println(
+                    "Não foi possível carregar o fundo de vitória: " + CAMINHO_FUNDO_VITORIA);
             return null;
         }
     }
@@ -270,8 +270,8 @@ public class TelaFinal extends Tema.PainelGradiente {
         try {
             return ImageIO.read(new File(CAMINHO_FUNDO_CONCLUSAO));
         } catch (IOException excecao) {
-            System.err.println("Não foi possível carregar o fundo de conclusão: "
-                    + CAMINHO_FUNDO_CONCLUSAO);
+            System.err.println(
+                    "Não foi possível carregar o fundo de conclusão: " + CAMINHO_FUNDO_CONCLUSAO);
             return null;
         }
     }
@@ -302,9 +302,10 @@ public class TelaFinal extends Tema.PainelGradiente {
 
         Graphics2D g2 = (Graphics2D) grafico.create();
         int margemAnimacao = fundoConclusaoAtivo ? 16 : 0;
-        double escala = Math.max(
-                (getWidth() + margemAnimacao) / (double) fundoAtivo.getWidth(),
-                (getHeight() + margemAnimacao) / (double) fundoAtivo.getHeight());
+        double escala =
+                Math.max(
+                        (getWidth() + margemAnimacao) / (double) fundoAtivo.getWidth(),
+                        (getHeight() + margemAnimacao) / (double) fundoAtivo.getHeight());
         int largura = (int) Math.ceil(fundoAtivo.getWidth() * escala);
         int altura = (int) Math.ceil(fundoAtivo.getHeight() * escala);
         int x = (getWidth() - largura) / 2;
@@ -313,7 +314,8 @@ public class TelaFinal extends Tema.PainelGradiente {
             x += (int) Math.round(Math.sin(faseConclusao * 0.35) * 4);
             y += (int) Math.round(Math.cos(faseConclusao * 0.28) * 3);
         }
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+        g2.setRenderingHint(
+                RenderingHints.KEY_INTERPOLATION,
                 RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         g2.drawImage(fundoAtivo, x, y, largura, altura, null);
         Color corSuperior;
@@ -328,8 +330,7 @@ public class TelaFinal extends Tema.PainelGradiente {
             corSuperior = new Color(3, 18, 13, 35);
             corInferior = new Color(3, 18, 12, 130);
         }
-        g2.setPaint(new GradientPaint(0, 0, corSuperior,
-                0, getHeight(), corInferior));
+        g2.setPaint(new GradientPaint(0, 0, corSuperior, 0, getHeight(), corInferior));
         g2.fillRect(0, 0, getWidth(), getHeight());
         if (fundoConclusaoAtivo) {
             desenharCelebracao(g2);
@@ -339,11 +340,9 @@ public class TelaFinal extends Tema.PainelGradiente {
 
     private void desenharCelebracao(Graphics2D g2) {
         float pulso = (float) (0.035 + (Math.sin(faseConclusao) + 1) * 0.018);
-        g2.setColor(new Color(255, 244, 166,
-                Math.min(255, Math.round(pulso * 255))));
+        g2.setColor(new Color(255, 244, 166, Math.min(255, Math.round(pulso * 255))));
         int tamanhoLuz = Math.max(getWidth(), getHeight());
-        g2.fillOval(-tamanhoLuz / 3, -tamanhoLuz / 2,
-                tamanhoLuz, tamanhoLuz);
+        g2.fillOval(-tamanhoLuz / 3, -tamanhoLuz / 2, tamanhoLuz, tamanhoLuz);
 
         Color[] cores = {
             new Color(255, 205, 55, 210),
@@ -382,16 +381,27 @@ public class TelaFinal extends Tema.PainelGradiente {
         botao.setAlignmentX(CENTER_ALIGNMENT);
     }
 
-    private static Polygon criarFormaPixel(
-            int x, int y, int largura, int altura, int corte) {
+    private static Polygon criarFormaPixel(int x, int y, int largura, int altura, int corte) {
         return new Polygon(
                 new int[] {
-                    x + corte, x + largura - corte, x + largura, x + largura,
-                    x + largura - corte, x + corte, x, x
+                    x + corte,
+                    x + largura - corte,
+                    x + largura,
+                    x + largura,
+                    x + largura - corte,
+                    x + corte,
+                    x,
+                    x
                 },
                 new int[] {
-                    y, y, y + corte, y + altura - corte,
-                    y + altura, y + altura, y + altura - corte, y + corte
+                    y,
+                    y,
+                    y + corte,
+                    y + altura - corte,
+                    y + altura,
+                    y + altura,
+                    y + altura - corte,
+                    y + corte
                 },
                 8);
     }
@@ -419,45 +429,36 @@ public class TelaFinal extends Tema.PainelGradiente {
         protected void paintComponent(Graphics grafico) {
             Graphics2D g2 = (Graphics2D) grafico.create();
             if (derrota) {
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                        RenderingHints.VALUE_ANTIALIAS_OFF);
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
                 g2.setColor(new Color(0, 0, 0, 145));
-                g2.fill(criarFormaPixel(8, 10, getWidth() - 16,
-                        getHeight() - 16, 14));
+                g2.fill(criarFormaPixel(8, 10, getWidth() - 16, getHeight() - 16, 14));
                 g2.setColor(new Color(92, 24, 34, 230));
-                g2.fill(criarFormaPixel(3, 3, getWidth() - 12,
-                        getHeight() - 14, 14));
+                g2.fill(criarFormaPixel(3, 3, getWidth() - 12, getHeight() - 14, 14));
                 g2.setColor(new Color(12, 10, 18, 225));
-                g2.fill(criarFormaPixel(7, 7, getWidth() - 20,
-                        getHeight() - 22, 10));
+                g2.fill(criarFormaPixel(7, 7, getWidth() - 20, getHeight() - 22, 10));
                 g2.setColor(new Color(224, 54, 62, 100));
                 g2.fillRect(22, 11, getWidth() - 52, 2);
             } else if (conclusao) {
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                        RenderingHints.VALUE_ANTIALIAS_OFF);
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
                 g2.setColor(new Color(0, 0, 0, 115));
-                g2.fill(criarFormaPixel(8, 10, getWidth() - 16,
-                        getHeight() - 16, 14));
+                g2.fill(criarFormaPixel(8, 10, getWidth() - 16, getHeight() - 16, 14));
                 g2.setColor(new Color(221, 164, 39, 235));
-                g2.fill(criarFormaPixel(3, 3, getWidth() - 12,
-                        getHeight() - 14, 14));
+                g2.fill(criarFormaPixel(3, 3, getWidth() - 12, getHeight() - 14, 14));
                 g2.setColor(new Color(11, 55, 48, 205));
-                g2.fill(criarFormaPixel(7, 7, getWidth() - 20,
-                        getHeight() - 22, 10));
+                g2.fill(criarFormaPixel(7, 7, getWidth() - 20, getHeight() - 22, 10));
                 g2.setColor(new Color(255, 237, 143, 150));
                 g2.fillRect(22, 11, getWidth() - 52, 2);
             } else {
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                        RenderingHints.VALUE_ANTIALIAS_OFF);
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
                 g2.setColor(new Color(0, 0, 0, 135));
-                g2.fill(criarFormaPixel(8, 10, getWidth() - 16,
-                        getHeight() - 16, 14));
+                g2.fill(criarFormaPixel(8, 10, getWidth() - 16, getHeight() - 16, 14));
                 g2.setColor(new Color(42, 128, 76, 230));
-                g2.fill(criarFormaPixel(3, 3, getWidth() - 12,
-                        getHeight() - 14, 14));
+                g2.fill(criarFormaPixel(3, 3, getWidth() - 12, getHeight() - 14, 14));
                 g2.setColor(new Color(7, 29, 23, 220));
-                g2.fill(criarFormaPixel(7, 7, getWidth() - 20,
-                        getHeight() - 22, 10));
+                g2.fill(criarFormaPixel(7, 7, getWidth() - 20, getHeight() - 22, 10));
                 g2.setColor(new Color(119, 238, 151, 120));
                 g2.fillRect(22, 11, getWidth() - 52, 2);
             }
@@ -481,19 +482,20 @@ public class TelaFinal extends Tema.PainelGradiente {
             setContentAreaFilled(false);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseEntered(MouseEvent evento) {
-                    mouseSobre = true;
-                    repaint();
-                }
+            addMouseListener(
+                    new MouseAdapter() {
+                        @Override
+                        public void mouseEntered(MouseEvent evento) {
+                            mouseSobre = true;
+                            repaint();
+                        }
 
-                @Override
-                public void mouseExited(MouseEvent evento) {
-                    mouseSobre = false;
-                    repaint();
-                }
-            });
+                        @Override
+                        public void mouseExited(MouseEvent evento) {
+                            mouseSobre = false;
+                            repaint();
+                        }
+                    });
         }
 
         void setCorBase(Color corBase) {
@@ -504,8 +506,8 @@ public class TelaFinal extends Tema.PainelGradiente {
         @Override
         protected void paintComponent(Graphics grafico) {
             Graphics2D g2 = (Graphics2D) grafico.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_OFF);
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
             int deslocamento = getModel().isPressed() ? 3 : 0;
             int altura = getHeight() - 6;
             Color cor = mouseSobre ? clarear(corBase, 20) : corBase;
@@ -522,8 +524,9 @@ public class TelaFinal extends Tema.PainelGradiente {
 
             g2.setFont(getFont());
             int x = (getWidth() - g2.getFontMetrics().stringWidth(getText())) / 2;
-            int y = (altura - g2.getFontMetrics().getHeight()) / 2
-                    + g2.getFontMetrics().getAscent();
+            int y =
+                    (altura - g2.getFontMetrics().getHeight()) / 2
+                            + g2.getFontMetrics().getAscent();
             g2.setColor(new Color(20, 10, 14, 210));
             g2.drawString(getText(), x + 2, y + 2);
             g2.setColor(getForeground());
@@ -558,8 +561,8 @@ public class TelaFinal extends Tema.PainelGradiente {
         protected void paintComponent(Graphics grafico) {
             Graphics2D g2 = (Graphics2D) grafico.create();
             if (vitoria) {
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                        RenderingHints.VALUE_ANTIALIAS_OFF);
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
                 g2.setColor(new Color(20, 91, 55, 225));
                 g2.fill(criarFormaPixel(3, 3, 66, 66, 10));
                 g2.setColor(VERDE_VITORIA);
@@ -570,8 +573,8 @@ public class TelaFinal extends Tema.PainelGradiente {
                     g2.fillRect(32 + i * 4, 47 - i * 5, 7, 7);
                 }
             } else {
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                        RenderingHints.VALUE_ANTIALIAS_OFF);
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
                 g2.setColor(new Color(75, 19, 29, 220));
                 g2.fill(criarFormaPixel(3, 3, 66, 66, 10));
                 g2.setColor(VERMELHO_DERROTA);

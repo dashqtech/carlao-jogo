@@ -1,17 +1,22 @@
 package nucleo;
 
-import java.awt.CardLayout;
-import java.awt.Dimension;
-import javax.swing.JFrame;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import batalha.ResultadoBatalha;
 import batalha.TelaBatalha;
+
 import mapa.TelaMapa;
+
 import personagens.BancoDeProfessores;
 import personagens.Jogador;
 import personagens.Professor;
 
+import java.awt.CardLayout;
+import java.awt.Dimension;
+
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+
+//Controla a troca entre as telas e guarda a partida atual
 public class JanelaDoJogo extends JFrame {
 
     private static final String TELA_MENU = "menu";
@@ -21,8 +26,8 @@ public class JanelaDoJogo extends JFrame {
     private static final String TELA_RECOMPENSA = "recompensa";
     private static final String TELA_HABILIDADES = "habilidades";
 
-    private CardLayout layout;
-    private JPanel painelPrincipal;
+    private final CardLayout layout;
+    private final JPanel painelPrincipal;
     private Jogador jogador;
 
     private Professor professorAtual;
@@ -57,6 +62,7 @@ public class JanelaDoJogo extends JFrame {
     }
 
     private void registrarTelas() {
+        //O CardLayout deixa todas as telas no mesmo painel
         TelaInicial telaInicial = new TelaInicial(this);
         telaMapa = new TelaMapa(this);
         telaBatalha = new TelaBatalha(this);
@@ -73,6 +79,7 @@ public class JanelaDoJogo extends JFrame {
     }
 
     private void mostrarTela(String nome) {
+        //O mapa precisa parar o timer quando outra tela aparece
         if (telaMapa != null && !TELA_MAPA.equals(nome)) {
             telaMapa.pausar();
         }
@@ -101,8 +108,7 @@ public class JanelaDoJogo extends JFrame {
 
         Professor professorEncontrado = BancoDeProfessores.buscarPorNome(nomeInimigo);
         if (professorEncontrado == null) {
-            JOptionPane.showMessageDialog(this,
-                    "Professor não encontrado: " + nomeInimigo);
+            JOptionPane.showMessageDialog(this, "Professor não encontrado: " + nomeInimigo);
             mostrarMapa();
             return;
         }
@@ -122,12 +128,13 @@ public class JanelaDoJogo extends JFrame {
 
         boolean venceu = resultado == ResultadoBatalha.VITORIA;
         if (venceu) {
-            boolean primeiraVitoria = jogador.registrarVitoria(
-                    professorAtual.getNome());
+            //A recompensa aparece apenas na primeira vitória
+            boolean primeiraVitoria = jogador.registrarVitoria(professorAtual.getNome());
             if (primeiraVitoria) {
                 jogador.ganharPontos(1);
-                conclusaoPendente = jogador.getQuantidadeProfessoresVencidos()
-                        >= BancoDeProfessores.quantidade();
+                conclusaoPendente =
+                        jogador.getQuantidadeProfessoresVencidos()
+                                >= BancoDeProfessores.quantidade();
                 telaRecompensa.preparar(jogador, professorAtual);
                 mostrarTela(TELA_RECOMPENSA);
                 return;
@@ -142,8 +149,7 @@ public class JanelaDoJogo extends JFrame {
 
     public void concluirEscolhaRecompensa(String nomeAtaque) {
         if (conclusaoPendente) {
-            telaFinal.mostrarVitoriaFinal(
-                    jogador.getNome(), BancoDeProfessores.quantidade());
+            telaFinal.mostrarVitoriaFinal(jogador.getNome(), BancoDeProfessores.quantidade());
             conclusaoPendente = false;
         } else {
             telaFinal.mostrarVitoria(professorAtual.getNome(), nomeAtaque);
@@ -171,7 +177,7 @@ public class JanelaDoJogo extends JFrame {
         if (venceu) {
             mostrarMapa();
         } else {
-            // Mantém o nome quando o jogador tenta novamente.
+            //Mantém o mesmo professor quando o jogador tenta novamente
             iniciarBatalha(professorAtual.getNome());
         }
     }
