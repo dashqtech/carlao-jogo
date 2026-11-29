@@ -75,3 +75,12 @@ somente se a compilação terminar sem erros.
 - os indicadores de nível no mapa orientam a ordem dos desafios, mas não
   bloqueiam nenhuma batalha;
 - o progresso é reiniciado quando uma nova partida é iniciada.
+
+## Autores
+
+Trabalho em grupo da disciplina de Programação Orientada a Objetos (UNESP Bauru), feito por:
+
+- Daniel Augusto Silva ([@danidds07](https://github.com/danidds07))
+- Felipe Adão
+- Gabriel Silva Baptista (gsiilva)
+- LeoRossi37
