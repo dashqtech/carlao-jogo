@@ -1,7 +1,8 @@
 # Carlão
 
-Jogo 2D em Java/Swing desenvolvido para o trabalho de Programação Orientada a
-Objetos.
+Jogo 2D em Java e Swing que fizemos em grupo de 4 para a disciplina de Programação Orientada a Objetos da UNESP Bauru, entre agosto e setembro de 2026.
+
+Organizei o código em pacotes, juntei o mapa, os menus e a batalha feitos pelo grupo e fiz a progressão, a escolha de golpes e o balanceamento dos professores (37 dos 46 commits). O jogo vai do menu à conclusão, com 19 classes e cerca de 4,6 mil linhas de Java.
 
 ## Como funciona
 
